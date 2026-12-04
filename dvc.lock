@@ -351,3 +351,37 @@ stages:
       hash: md5
       md5: a5e95db7202ca6284bc3ce4c1b18a017
       size: 1348150
+  ohe_structural_evaluate@baseline:
+    cmd: python 05_source_code/ohe_structural/evaluate_structural.py --config 
+      configs/ohe_structural_baseline.yaml
+    deps:
+    - path: 04_datasets/mobilesam/iteration_3/val_coco_iter3.json
+      hash: md5
+      md5: a5e95db7202ca6284bc3ce4c1b18a017
+      size: 1348150
+    - path: 04_datasets/ohe_structural/targets
+      hash: md5
+      md5: c2363ed06e4b655fcaacd9d2da117cf7.dir
+      size: 21471927
+      nfiles: 501
+    - path: 05_source_code/ohe_structural/evaluate_structural.py
+      hash: md5
+      md5: 78c6a46537fe28b9a3fb7c48bb540254
+      size: 17867
+    - path: 06_models/ohe_structural/baseline/best_checkpoint.pth
+      hash: md5
+      md5: 4d9b517e153e4cbc7ca12e25859af58c
+      size: 45470354
+    - path: configs/ohe_structural_baseline.yaml
+      hash: md5
+      md5: 19bbf07cbfc5da3e9abb73b266ab8fc3
+      size: 1981
+    outs:
+    - path: 08_outputs/ohe_structural/baseline/class_metrics.csv
+      hash: md5
+      md5: cbf47d8d5adfd4d566623298c57a8d80
+      size: 572
+    - path: 08_outputs/ohe_structural/baseline/evaluation_report.json
+      hash: md5
+      md5: c8d9512abef7d5b9a2122ca9453812b9
+      size: 2858
