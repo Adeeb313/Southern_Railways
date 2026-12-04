@@ -8,6 +8,7 @@ Ensures reproducible run management, parameter capture, and clean closure.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import logging
 import os
 import subprocess
@@ -98,6 +99,49 @@ def get_git_revision_tags() -> Dict[str, str]:
         tags["git.dirty"] = "true" if dirty else "false"
     except Exception:
         pass
+    return tags
+
+
+def compute_file_sha256(file_path: Union[str, Path]) -> Optional[str]:
+    """Computes SHA-256 hex digest of a file, returning None if missing."""
+    p = Path(file_path)
+    if not p.is_absolute():
+        p = (PROJECT_ROOT / p).resolve()
+    if not p.is_file():
+        return None
+    digest = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def log_reproducibility_metadata(
+    config_path: Optional[Union[str, Path]] = None,
+    dataset_paths: Optional[Dict[str, Union[str, Path]]] = None,
+    dvc_lock_path: Optional[Union[str, Path]] = "dvc.lock",
+) -> Dict[str, str]:
+    """Logs Git, DVC lockfile, config, and dataset SHA-256 hashes as MLflow tags."""
+    tags: Dict[str, str] = get_git_revision_tags()
+    if dvc_lock_path:
+        lock_hash = compute_file_sha256(dvc_lock_path)
+        if lock_hash:
+            tags["dvc.lock_sha256"] = lock_hash[:16]
+    if config_path:
+        cfg_hash = compute_file_sha256(config_path)
+        if cfg_hash:
+            tags["config.sha256"] = cfg_hash[:16]
+            tags["config.path"] = str(config_path)
+    if dataset_paths:
+        for name, dpath in dataset_paths.items():
+            dhash = compute_file_sha256(dpath)
+            if dhash:
+                tags[f"dataset.{name}_sha256"] = dhash[:16]
+    try:
+        if mlflow.active_run() is not None:
+            mlflow.set_tags(tags)
+    except Exception as e:
+        logger.warning(f"Could not log reproducibility metadata tags: {e}")
     return tags
 
 

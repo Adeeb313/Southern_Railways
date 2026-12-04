@@ -1,0 +1,44 @@
+name: AiSpry OHE-MRI MLOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight CI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml dvc==3.67.1
+
+      - name: Verify Python syntax across source code
+        run: python -m compileall -q 05_source_code
+
+      - name: Validate YAML and JSON configuration files
+        run: |
+          python -c "
+          import glob, json, yaml
+          for path in sorted(glob.glob('configs/*.yaml') + ['params.yaml', 'dvc.yaml', 'dvc.lock']):
+              with open(path, 'r', encoding='utf-8') as f:
+                  yaml.safe_load(f)
+              print(f'OK YAML: {path}')
+          for path in sorted(glob.glob('*.json')):
+              with open(path, 'r', encoding='utf-8') as f:
+                  json.load(f)
+              print(f'OK JSON: {path}')
+          "
+
+      - name: Validate DVC pipeline DAG
+        run: dvc dag

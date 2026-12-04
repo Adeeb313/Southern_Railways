@@ -134,7 +134,7 @@ stages:
           cache: true
 
   mobilesam_baseline_evaluate:
-    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type baseline --split val
+    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type baseline --split val --output-dir 08_outputs/mobilesam_training/baseline_eval
     deps:
       - 04_datasets/mobilesam/embeddings/cache_manifest.json
       - 04_datasets/splits/val_coco.json
@@ -142,11 +142,11 @@ stages:
       - 05_source_code/mobilesam/evaluate_mobilesam.py
       - configs/mobilesam_training.yaml
     outs:
-      - 08_outputs/mobilesam_training/baseline_val/evaluation_report.json:
+      - 08_outputs/mobilesam_training/baseline_eval/evaluation_report.json:
           cache: false
-      - 08_outputs/mobilesam_training/baseline_val/class_metrics.csv:
+      - 08_outputs/mobilesam_training/baseline_eval/class_metrics.csv:
           cache: false
-      - 08_outputs/mobilesam_training/baseline_val/scenario_metrics.csv:
+      - 08_outputs/mobilesam_training/baseline_eval/scenario_metrics.csv:
           cache: false
 
   mobilesam_train:
@@ -167,18 +167,18 @@ stages:
           cache: false
 
   mobilesam_evaluate:
-    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type finetuned --split val
+    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type finetuned --split val --output-dir 08_outputs/mobilesam_training/val_eval
     deps:
       - 06_models/mobilesam_finetuned/mobilesam_best_decoder.pth
       - 04_datasets/splits/val_coco.json
       - 05_source_code/mobilesam/evaluate_mobilesam.py
       - configs/mobilesam_training.yaml
     outs:
-      - 08_outputs/mobilesam_training/finetuned_val/evaluation_report.json:
+      - 08_outputs/mobilesam_training/val_eval/evaluation_report.json:
           cache: false
-      - 08_outputs/mobilesam_training/finetuned_val/class_metrics.csv:
+      - 08_outputs/mobilesam_training/val_eval/class_metrics.csv:
           cache: false
-      - 08_outputs/mobilesam_training/finetuned_val/scenario_metrics.csv:
+      - 08_outputs/mobilesam_training/val_eval/scenario_metrics.csv:
           cache: false
 
   mobilesam_visualize:
@@ -194,16 +194,16 @@ stages:
           cache: false
 
   mobilesam_test_evaluate:
-    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type test --split test
+    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type test --split test --output-dir 08_outputs/mobilesam_training/test_eval
     deps:
       - 06_models/mobilesam_finetuned/mobilesam_best_decoder.pth
       - 04_datasets/splits/test_coco.json
       - 05_source_code/mobilesam/evaluate_mobilesam.py
       - configs/mobilesam_training.yaml
     outs:
-      - 08_outputs/mobilesam_training/test_test/evaluation_report.json:
+      - 08_outputs/mobilesam_training/test_eval/evaluation_report.json:
           cache: false
-      - 08_outputs/mobilesam_training/test_test/class_metrics.csv:
+      - 08_outputs/mobilesam_training/test_eval/class_metrics.csv:
           cache: false
-      - 08_outputs/mobilesam_training/test_test/scenario_metrics.csv:
+      - 08_outputs/mobilesam_training/test_eval/scenario_metrics.csv:
           cache: false
