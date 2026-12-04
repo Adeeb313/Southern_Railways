@@ -51,6 +51,16 @@ if str(OHE_SRC) not in sys.path:
 if str(MOBILESAM_SRC) not in sys.path:
     sys.path.append(str(MOBILESAM_SRC))
 
+from mlflow_utils import (
+    log_artifact_file,
+    log_metrics_dict,
+    log_nested_dict_params,
+    log_reproducibility_metadata,
+    mlflow_run_context,
+)
+if str(MOBILESAM_SRC) not in sys.path:
+    sys.path.append(str(MOBILESAM_SRC))
+
 from dataset import OHEStructuralDataset, load_project_class_mapping
 from heads import OHEStructuralModel
 from visualize_predictions import resolve_image_path
@@ -330,6 +340,32 @@ def evaluate_checkpoint(cfg: Dict[str, Any], ckpt_path: Path, out_dir: Path) -> 
             w.writerow([cname, stats["iou"], stats["dice"], stats["gt_pixels"]])
 
     logger.info(f"Evaluation report saved to {out_dir / 'evaluation_report.json'}")
+    exp_cfg = cfg.get("experiment", {})
+    with mlflow_run_context(
+        run_name=f"{exp_cfg.get('run_name', 'ohe_structural')}_eval",
+        tracking_uri=exp_cfg.get("tracking_uri", "07_experiments/mlruns"),
+        experiment_name=exp_cfg.get("name", "OHE_Structural_Understanding"),
+        tags={
+            "model_family": "ohe_structural",
+            "model_architecture": str(cfg["model"]["backbone"]),
+            "training_iteration": str(cfg["pipeline"]["version"]),
+            "dataset_split": "val",
+        },
+    ):
+        log_reproducibility_metadata(
+            config_path=cfg.get("_config_path"),
+            dataset_paths={"val_coco": PROJECT_ROOT / cfg["dataset"]["val_coco"]},
+            dvc_lock_path="dvc.lock",
+        )
+        log_nested_dict_params({"checkpoint": str(ckpt_path.name), "split": "val"})
+        log_metrics_dict({
+            "val_seg_mean_iou": report["segmentation"]["overall_mean_iou"],
+            "val_cp_recall_5px": report["contact_point"]["recall_5px"],
+            "val_cp_recall_10px": report["contact_point"]["recall_10px"],
+            "val_centerline_f1": report["wire_continuity"]["centerline_2px_f1"],
+        })
+        log_artifact_file(out_dir / "evaluation_report.json", artifact_path="reports")
+        log_artifact_file(out_dir / "class_metrics.csv", artifact_path="reports")
     return report
 
 
@@ -356,6 +392,7 @@ def main() -> None:
 
     with open(PROJECT_ROOT / args.config, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
+    cfg["_config_path"] = args.config
     ckpt = PROJECT_ROOT / (args.checkpoint or (Path(cfg["training"]["save_dir"]) / "best_checkpoint.pth"))
     out_dir = PROJECT_ROOT / (args.output_dir or cfg["outputs"]["output_dir"])
     evaluate_checkpoint(cfg, ckpt, out_dir)

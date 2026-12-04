@@ -207,3 +207,128 @@ stages:
           cache: false
       - 08_outputs/mobilesam_training/test_eval/scenario_metrics.csv:
           cache: false
+
+  mobilesam_iter2_train:
+    cmd: python 05_source_code/mobilesam/train_mobilesam.py --config configs/mobilesam_training_iter2.yaml
+    deps:
+      - 04_datasets/mobilesam/embeddings/cache_manifest.json
+      - 04_datasets/splits/train_coco.json
+      - 04_datasets/splits/val_coco.json
+      - 06_models/mobilesam/mobile_sam.pt
+      - 05_source_code/mobilesam/train_mobilesam.py
+      - configs/mobilesam_training_iter2.yaml
+    outs:
+      - 06_models/mobilesam_iter2/mobilesam_best_decoder_iter2.pth
+      - 06_models/mobilesam_iter2/mobilesam_last_decoder_iter2.pth
+      - 06_models/mobilesam_iter2/training_history.json:
+          cache: false
+
+  mobilesam_iter2_evaluate:
+    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training_iter2.yaml --eval-type finetuned --split val --output-dir 08_outputs/mobilesam_iter2/eval_2c_composite
+    deps:
+      - 06_models/mobilesam_iter2/mobilesam_best_decoder_iter2.pth
+      - 04_datasets/splits/val_coco.json
+      - 05_source_code/mobilesam/evaluate_mobilesam.py
+      - configs/mobilesam_training_iter2.yaml
+    outs:
+      - 08_outputs/mobilesam_iter2/eval_2c_composite/evaluation_report.json:
+          cache: false
+      - 08_outputs/mobilesam_iter2/eval_2c_composite/class_metrics.csv:
+          cache: false
+      - 08_outputs/mobilesam_iter2/eval_2c_composite/scenario_metrics.csv:
+          cache: false
+
+  mobilesam_iter3_prepare:
+    cmd: python 05_source_code/mobilesam/prepare_iter3_dataset.py
+    deps:
+      - 04_datasets/splits/train_coco.json
+      - 04_datasets/splits/val_coco.json
+      - 04_datasets/bridge_pantograph_candidates/annotations/bridge_pantograph_coco.json
+      - 05_source_code/mobilesam/prepare_iter3_dataset.py
+    outs:
+      - 04_datasets/mobilesam/iteration_3/train_coco_iter3.json
+      - 04_datasets/mobilesam/iteration_3/val_coco_iter3.json
+      - 04_datasets/mobilesam/iteration_3/dataset_integrity_report.json:
+          cache: false
+
+  mobilesam_iter3_train:
+    foreach:
+      - adam
+      - adamw
+    do:
+      cmd: python 05_source_code/mobilesam/train_mobilesam.py --config configs/mobilesam_training_iter3_${item}.yaml
+      deps:
+        - 04_datasets/mobilesam/iteration_3/train_coco_iter3.json
+        - 04_datasets/mobilesam/iteration_3/val_coco_iter3.json
+        - 04_datasets/mobilesam/embeddings/cache_manifest.json
+        - 06_models/mobilesam/mobile_sam.pt
+        - 05_source_code/mobilesam/train_mobilesam.py
+        - configs/mobilesam_training_iter3_${item}.yaml
+      outs:
+        - 06_models/mobilesam_finetuned/iteration_3/${item}/mobilesam_best_decoder_iter3_${item}.pth
+        - 06_models/mobilesam_finetuned/iteration_3/${item}/mobilesam_last_decoder_iter3_${item}.pth
+        - 06_models/mobilesam_finetuned/iteration_3/${item}/training_history.json:
+            cache: false
+
+  mobilesam_iter3_evaluate:
+    foreach:
+      - adam
+      - adamw
+    do:
+      cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training_iter3_${item}.yaml --eval-type finetuned --split val --output-dir 08_outputs/mobilesam_iter3/${item}
+      deps:
+        - 06_models/mobilesam_finetuned/iteration_3/${item}/mobilesam_best_decoder_iter3_${item}.pth
+        - 04_datasets/mobilesam/iteration_3/val_coco_iter3.json
+        - 05_source_code/mobilesam/evaluate_mobilesam.py
+        - configs/mobilesam_training_iter3_${item}.yaml
+      outs:
+        - 08_outputs/mobilesam_iter3/${item}/evaluation_report.json:
+            cache: false
+        - 08_outputs/mobilesam_iter3/${item}/class_metrics.csv:
+            cache: false
+        - 08_outputs/mobilesam_iter3/${item}/scenario_metrics.csv:
+            cache: false
+
+  ohe_structural_train:
+    foreach:
+      baseline:
+        cfg: configs/ohe_structural_baseline.yaml
+        dir: baseline
+      full:
+        cfg: configs/ohe_structural_full.yaml
+        dir: full_multitask
+    do:
+      cmd: python 05_source_code/ohe_structural/train_structural.py --config ${item.cfg}
+      deps:
+        - 04_datasets/mobilesam/iteration_3/train_coco_iter3.json
+        - 04_datasets/mobilesam/iteration_3/val_coco_iter3.json
+        - 04_datasets/ohe_structural/targets
+        - 05_source_code/ohe_structural/train_structural.py
+        - ${item.cfg}
+      outs:
+        - 06_models/ohe_structural/${item.dir}/best_checkpoint.pth
+        - 06_models/ohe_structural/${item.dir}/last_checkpoint.pth
+        - 08_outputs/ohe_structural/${item.dir}/training_history.json:
+            cache: false
+
+  ohe_structural_evaluate:
+    foreach:
+      baseline:
+        cfg: configs/ohe_structural_baseline.yaml
+        dir: baseline
+      full:
+        cfg: configs/ohe_structural_full.yaml
+        dir: full_multitask
+    do:
+      cmd: python 05_source_code/ohe_structural/evaluate_structural.py --config ${item.cfg}
+      deps:
+        - 06_models/ohe_structural/${item.dir}/best_checkpoint.pth
+        - 04_datasets/mobilesam/iteration_3/val_coco_iter3.json
+        - 04_datasets/ohe_structural/targets
+        - 05_source_code/ohe_structural/evaluate_structural.py
+        - ${item.cfg}
+      outs:
+        - 08_outputs/ohe_structural/${item.dir}/evaluation_report.json:
+            cache: false
+        - 08_outputs/ohe_structural/${item.dir}/class_metrics.csv:
+            cache: false

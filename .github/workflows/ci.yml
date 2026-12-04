@@ -5,9 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
-  validate-and-test:
+  unit-tests:
+    name: Lightweight Unit & MLOps Checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,13 +23,28 @@ jobs:
       - name: Install lightweight CI dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml "dvc==3.67.1" mlflow
+          pip install pytest pyyaml "dvc==3.67.1" mlflow numpy scipy opencv-python-headless
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
       - name: Verify Python syntax across source code
         run: python -m compileall -q 05_source_code
 
-      - name: Run lightweight MLOps and config unit tests
-        run: python -m pytest 05_source_code/mobilesam/tests/test_mlops_reproducibility.py -q
+      - name: Run lightweight unit & MLOps tests (22 tests, no datasets/checkpoints required)
+        run: |
+          python -m pytest \
+            05_source_code/mobilesam/tests/test_mlops_reproducibility.py \
+            05_source_code/mobilesam/tests/test_iteration2.py -q
 
       - name: Validate DVC pipeline DAG
         run: dvc dag
+
+  integration-tests:
+    name: Full Repository Integration Tests (Datasets & Cached Weights)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run full 32-test suite (excludes multi-hour CPU training)
+        run: python -m pytest -q

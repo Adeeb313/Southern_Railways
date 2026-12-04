@@ -44,7 +44,13 @@ if str(MOBILESAM_SRC) not in sys.path:
 from dataset import OHEStructuralDataset
 from heads import OHEStructuralModel
 from losses import OHEStructuralLoss
-from mlflow_utils import log_artifact_file, log_metrics_dict, log_nested_dict_params, mlflow_run_context
+from mlflow_utils import (
+    log_artifact_file,
+    log_metrics_dict,
+    log_nested_dict_params,
+    log_reproducibility_metadata,
+    mlflow_run_context,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -295,9 +301,23 @@ def main() -> None:
         run_name=run_name,
         tracking_uri=cfg["experiment"]["tracking_uri"],
         experiment_name=cfg["experiment"]["name"],
-        tags={"model_family": "ohe_structural", "head_b_enabled": str(enable_head_b)},
+        tags={
+            "model_family": "ohe_structural",
+            "model_architecture": str(cfg["model"]["backbone"]),
+            "training_iteration": str(cfg["pipeline"]["version"]),
+            "dataset_split": "train+val",
+            "head_b_enabled": str(enable_head_b),
+        },
         run_id=mlflow_run_id,
     ) as active_run:
+        log_reproducibility_metadata(
+            config_path=args.config,
+            dataset_paths={
+                "train_coco": PROJECT_ROOT / cfg["dataset"]["train_coco"],
+                "val_coco": PROJECT_ROOT / cfg["dataset"]["val_coco"],
+            },
+            dvc_lock_path="dvc.lock",
+        )
         if not args.resume:
             log_nested_dict_params(cfg)
 

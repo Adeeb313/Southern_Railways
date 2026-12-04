@@ -340,7 +340,12 @@ def run_evaluation() -> Dict[str, Any]:
         run_name=run_name,
         tracking_uri=cfg["experiment"]["tracking_uri"],
         experiment_name=cfg["experiment"]["name"],
-        tags={"eval_type": args.eval_type, "split": split},
+        tags={
+            "eval_type": args.eval_type,
+            "dataset_split": split,
+            "model_architecture": str(cfg["model"]["architecture"]),
+            "training_iteration": str(cfg["pipeline"]["version"]),
+        },
     ):
         log_reproducibility_metadata(
             config_path=config_path,

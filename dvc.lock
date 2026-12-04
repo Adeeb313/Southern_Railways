@@ -318,3 +318,36 @@ stages:
       md5: b47d3a336fda652655be84e0705840c3.dir
       size: 184685688
       nfiles: 88
+  mobilesam_iter3_prepare:
+    cmd: python 05_source_code/mobilesam/prepare_iter3_dataset.py
+    deps:
+    - path: 
+        04_datasets/bridge_pantograph_candidates/annotations/bridge_pantograph_coco.json
+      hash: md5
+      md5: 537f09f836c553f7939aa6d7f4e9c436
+      size: 1123654
+    - path: 04_datasets/splits/train_coco.json
+      hash: md5
+      md5: 9e0ad3d45be9c3edc1de71e47cd1a757
+      size: 7147778
+    - path: 04_datasets/splits/val_coco.json
+      hash: md5
+      md5: a5d6ee5bfe3acdfd8db69b1233bb1671
+      size: 1336719
+    - path: 05_source_code/mobilesam/prepare_iter3_dataset.py
+      hash: md5
+      md5: b9f5d779901411abfc2ef82ffd71f45f
+      size: 7354
+    outs:
+    - path: 04_datasets/mobilesam/iteration_3/dataset_integrity_report.json
+      hash: md5
+      md5: f679986a6a822c9417f375dcd6dd0bad
+      size: 1642
+    - path: 04_datasets/mobilesam/iteration_3/train_coco_iter3.json
+      hash: md5
+      md5: a825a780a6624f23b4ed28d9fedf7cac
+      size: 7225438
+    - path: 04_datasets/mobilesam/iteration_3/val_coco_iter3.json
+      hash: md5
+      md5: a5e95db7202ca6284bc3ce4c1b18a017
+      size: 1348150

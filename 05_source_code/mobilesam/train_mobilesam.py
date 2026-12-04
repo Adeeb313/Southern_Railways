@@ -443,7 +443,12 @@ def run_training() -> None:
         run_name=run_name,
         tracking_uri=cfg["experiment"]["tracking_uri"],
         experiment_name=cfg["experiment"]["name"],
-        tags=run_tags,
+        tags={
+            **run_tags,
+            "model_architecture": str(cfg["model"]["architecture"]),
+            "training_iteration": str(cfg["pipeline"]["version"]),
+            "dataset_split": "train+val",
+        },
         run_id=mlflow_run_id,
     ) as run:
         log_reproducibility_metadata(
