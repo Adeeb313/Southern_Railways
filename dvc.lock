@@ -234,3 +234,87 @@ stages:
       hash: md5
       md5: f74a3da18d17c4dcabf42b8377dcc43a
       size: 71870
+  mobilesam_prepare:
+    cmd: python 05_source_code/mobilesam/prepare_data.py --config 
+      configs/mobilesam_training.yaml
+    deps:
+    - path: 04_datasets/splits/test_coco.json
+      hash: md5
+      md5: bc5d1d187ca4b02f0e049947d57295d0
+      size: 1568942
+    - path: 04_datasets/splits/train_coco.json
+      hash: md5
+      md5: 9e0ad3d45be9c3edc1de71e47cd1a757
+      size: 7147778
+    - path: 04_datasets/splits/val_coco.json
+      hash: md5
+      md5: a5d6ee5bfe3acdfd8db69b1233bb1671
+      size: 1336719
+    - path: 05_source_code/mobilesam/prepare_data.py
+      hash: md5
+      md5: b0de6276f877d3312b8e93a6d66c1144
+      size: 8220
+    - path: canonical_class_mapping.json
+      hash: md5
+      md5: d1a7f0c3b580a25aaf6ce20baaafc08d
+      size: 9282
+    - path: configs/mobilesam_training.yaml
+      hash: md5
+      md5: 5fe889fc5f666a20098b9cf5147ec967
+      size: 3653
+    outs:
+    - path: 04_datasets/mobilesam/prepared/dataset_preparation_report.json
+      hash: md5
+      md5: 25b3ff4ac21ea6d9b1b1c0e0dd33b9a2
+      size: 3648
+    - path: 04_datasets/mobilesam/prepared/exclusion_log.json
+      hash: md5
+      md5: df65b490f605df2b53fd22d1b792e917
+      size: 711
+    - path: 04_datasets/mobilesam/prepared/instances_manifest.csv
+      hash: md5
+      md5: a0aea7fb8be71949adda682ff83116ef
+      size: 132
+  mobilesam_cache_embeddings:
+    cmd: python 05_source_code/mobilesam/cache_embeddings.py --config 
+      configs/mobilesam_training.yaml
+    deps:
+    - path: 04_datasets/mobilesam/prepared/dataset_preparation_report.json
+      hash: md5
+      md5: 25b3ff4ac21ea6d9b1b1c0e0dd33b9a2
+      size: 3648
+    - path: 04_datasets/splits/train_coco.json
+      hash: md5
+      md5: 9e0ad3d45be9c3edc1de71e47cd1a757
+      size: 7147778
+    - path: 04_datasets/splits/val_coco.json
+      hash: md5
+      md5: a5d6ee5bfe3acdfd8db69b1233bb1671
+      size: 1336719
+    - path: 05_source_code/mobilesam/cache_embeddings.py
+      hash: md5
+      md5: 265728fc449acbc81ba8848f86d0cd53
+      size: 6852
+    - path: 06_models/mobilesam/mobile_sam.pt
+      hash: md5
+      md5: f3c0d8cda613564d499310dab6c812cd
+      size: 40728226
+    - path: configs/mobilesam_training.yaml
+      hash: md5
+      md5: 5fe889fc5f666a20098b9cf5147ec967
+      size: 3653
+    outs:
+    - path: 04_datasets/mobilesam/embeddings/cache_manifest.json
+      hash: md5
+      md5: 2724797e2ec9d7798326d52ed574eb68
+      size: 748
+    - path: 04_datasets/mobilesam/embeddings/train
+      hash: md5
+      md5: 29a09e91db47a03337bcfaeaedff043f.dir
+      size: 864660765
+      nfiles: 412
+    - path: 04_datasets/mobilesam/embeddings/val
+      hash: md5
+      md5: b47d3a336fda652655be84e0705840c3.dir
+      size: 184685688
+      nfiles: 88

@@ -38,6 +38,7 @@ import matplotlib.patches as patches
 from matplotlib.colors import to_rgb
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
+from mobilesam.mlflow_utils import log_reproducibility_metadata
 from pycocotools import mask as mask_util
 import mlflow
 
@@ -516,6 +517,18 @@ def evaluate_baseline(
     mlflow.set_tracking_uri(mlruns_dir.as_uri())
     mlflow.set_experiment(config["experiment"]["name"])
     with mlflow.start_run(run_name="Phase3B2_1_Val_COCO_Evaluation"):
+        log_reproducibility_metadata(
+            config_path=project_root / "configs" / "train_baseline_config.yaml",
+            dataset_paths={
+                "val_coco": project_root / "04_datasets" / "model_ready" / "val_coco_model_ready.json",
+            },
+            dvc_lock_path=project_root / "dvc.lock",
+        )
+        mlflow.set_tags({
+            "model_architecture": str(config["model"]["architecture"]),
+            "training_iteration": "baseline",
+            "dataset_split": "val",
+        })
         mlflow.log_params({
             "training_run_id": training_run_id,
             "checkpoint": str(checkpoint_path),

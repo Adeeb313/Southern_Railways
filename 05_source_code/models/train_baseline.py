@@ -35,6 +35,7 @@ if str(project_root) not in sys.path:
 
 from models.dataset import get_ohe_dataloader
 from models.model_factory import get_ohe_maskrcnn_model
+from mobilesam.mlflow_utils import log_reproducibility_metadata
 
 
 def setup_logger(log_file: Path) -> logging.Logger:
@@ -131,6 +132,19 @@ def run_baseline_training(config_rel_path: str = "configs/train_baseline_config.
     with mlflow.start_run(run_name=config["experiment"]["run_name"]) as run:
         run_id = run.info.run_id
         logger.info(f"MLflow Run ID: {run_id}")
+        log_reproducibility_metadata(
+            config_path=project_root / "configs" / "train_baseline_config.yaml",
+            dataset_paths={
+                "train_coco": project_root / "04_datasets" / "model_ready" / "train_coco_model_ready.json",
+                "val_coco": project_root / "04_datasets" / "model_ready" / "val_coco_model_ready.json",
+            },
+            dvc_lock_path=project_root / "dvc.lock",
+        )
+        mlflow.set_tags({
+            "model_architecture": str(config["model"]["architecture"]),
+            "training_iteration": "baseline",
+            "dataset_split": "train+val",
+        })
 
         mlflow.log_params({
             "architecture": config["model"]["architecture"],

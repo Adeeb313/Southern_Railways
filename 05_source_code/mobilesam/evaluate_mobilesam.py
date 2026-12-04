@@ -38,6 +38,7 @@ from mlflow_utils import (
     log_metrics_dict,
     log_nested_dict_params,
     mlflow_run_context,
+    log_reproducibility_metadata,
 )
 
 logging.basicConfig(
@@ -341,6 +342,11 @@ def run_evaluation() -> Dict[str, Any]:
         experiment_name=cfg["experiment"]["name"],
         tags={"eval_type": args.eval_type, "split": split},
     ):
+        log_reproducibility_metadata(
+            config_path=config_path,
+            dataset_paths={coco_key: coco_json_path},
+            dvc_lock_path="dvc.lock",
+        )
         log_nested_dict_params({
             "checkpoint": str(checkpoint_path.name),
             "split": split,

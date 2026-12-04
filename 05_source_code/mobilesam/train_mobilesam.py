@@ -40,6 +40,7 @@ from mlflow_utils import (
     log_metrics_dict,
     log_nested_dict_params,
     mlflow_run_context,
+    log_reproducibility_metadata,
 )
 
 logging.basicConfig(
@@ -445,6 +446,14 @@ def run_training() -> None:
         tags=run_tags,
         run_id=mlflow_run_id,
     ) as run:
+        log_reproducibility_metadata(
+            config_path=config_path,
+            dataset_paths={
+                "train_coco": PROJECT_ROOT / cfg["dataset"]["train_coco"],
+                "val_coco": PROJECT_ROOT / cfg["dataset"]["val_coco"],
+            },
+            dvc_lock_path="dvc.lock",
+        )
         if not resume_path:
             log_nested_dict_params(cfg)
         else:

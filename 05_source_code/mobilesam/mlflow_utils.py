@@ -116,27 +116,38 @@ def compute_file_sha256(file_path: Union[str, Path]) -> Optional[str]:
     return digest.hexdigest()
 
 
+def get_dvc_version() -> str:
+    """Returns installed DVC package version, or 'unavailable' if not installed."""
+    try:
+        from importlib.metadata import version
+
+        return version("dvc")
+    except Exception:
+        return "unavailable"
+
+
 def log_reproducibility_metadata(
     config_path: Optional[Union[str, Path]] = None,
     dataset_paths: Optional[Dict[str, Union[str, Path]]] = None,
     dvc_lock_path: Optional[Union[str, Path]] = "dvc.lock",
 ) -> Dict[str, str]:
-    """Logs Git, DVC lockfile, config, and dataset SHA-256 hashes as MLflow tags."""
+    """Logs Git, DVC version/lockfile, config, and dataset full SHA-256 hashes as MLflow tags."""
     tags: Dict[str, str] = get_git_revision_tags()
+    tags["dvc.version"] = get_dvc_version()
     if dvc_lock_path:
         lock_hash = compute_file_sha256(dvc_lock_path)
         if lock_hash:
-            tags["dvc.lock_sha256"] = lock_hash[:16]
+            tags["dvc.lock_sha256"] = lock_hash
     if config_path:
         cfg_hash = compute_file_sha256(config_path)
         if cfg_hash:
-            tags["config.sha256"] = cfg_hash[:16]
+            tags["config.sha256"] = cfg_hash
             tags["config.path"] = str(config_path)
     if dataset_paths:
         for name, dpath in dataset_paths.items():
             dhash = compute_file_sha256(dpath)
             if dhash:
-                tags[f"dataset.{name}_sha256"] = dhash[:16]
+                tags[f"dataset.{name}_sha256"] = dhash
     try:
         if mlflow.active_run() is not None:
             mlflow.set_tags(tags)
