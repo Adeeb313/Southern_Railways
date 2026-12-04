@@ -1,0 +1,307 @@
+{
+  "metadata": {
+    "title": "Southern Railway OHE-MRI Model Contiguous Class Mapping",
+    "total_active_classes": 15,
+    "total_inactive_classes": 4,
+    "total_torchvision_classes": 16,
+    "background_index_torchvision": 0,
+    "contiguous_range": "0..14",
+    "description": "Standardized contiguous class mapping for computer vision models (TorchVision Mask R-CNN, YOLO, etc.)."
+  },
+  "framework_configurations": {
+    "torchvision_maskrcnn": {
+      "num_classes": 16,
+      "background_label": 0,
+      "foreground_labels": "1..15",
+      "label_offset_formula": "torchvision_label = model_index + 1"
+    },
+    "yolo_standard": {
+      "num_classes": 15,
+      "background": "implicit",
+      "foreground_labels": "0..14",
+      "label_formula": "yolo_label = model_index"
+    }
+  },
+  "name_to_model_index": {
+    "bridge_structure": 0,
+    "cantilever_assembly": 1,
+    "carbon_strip": 2,
+    "catenary_wire": 3,
+    "contact_point": 4,
+    "contact_wire": 5,
+    "cross_span_wire": 6,
+    "dropper": 7,
+    "jumper_wire": 8,
+    "ohe_insulator": 9,
+    "ohe_mast": 10,
+    "ohe_portal_gantry": 11,
+    "other_background": 12,
+    "section _insulator_assembly": 13,
+    "tree_vegetation": 14
+  },
+  "model_index_to_name": {
+    "0": "bridge_structure",
+    "1": "cantilever_assembly",
+    "2": "carbon_strip",
+    "3": "catenary_wire",
+    "4": "contact_point",
+    "5": "contact_wire",
+    "6": "cross_span_wire",
+    "7": "dropper",
+    "8": "jumper_wire",
+    "9": "ohe_insulator",
+    "10": "ohe_mast",
+    "11": "ohe_portal_gantry",
+    "12": "other_background",
+    "13": "section _insulator_assembly",
+    "14": "tree_vegetation"
+  },
+  "canonical_id_to_model_index": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "10": 9,
+    "11": 10,
+    "12": 11,
+    "13": 12,
+    "15": 13,
+    "18": 14
+  },
+  "model_index_to_canonical_id": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 10,
+    "10": 11,
+    "11": 12,
+    "12": 13,
+    "13": 15,
+    "14": 18
+  },
+  "torchvision_id_to_name": {
+    "0": "__background__",
+    "1": "bridge_structure",
+    "2": "cantilever_assembly",
+    "3": "carbon_strip",
+    "4": "catenary_wire",
+    "5": "contact_point",
+    "6": "contact_wire",
+    "7": "cross_span_wire",
+    "8": "dropper",
+    "9": "jumper_wire",
+    "10": "ohe_insulator",
+    "11": "ohe_mast",
+    "12": "ohe_portal_gantry",
+    "13": "other_background",
+    "14": "section _insulator_assembly",
+    "15": "tree_vegetation"
+  },
+  "name_to_torchvision_id": {
+    "__background__": 0,
+    "bridge_structure": 1,
+    "cantilever_assembly": 2,
+    "carbon_strip": 3,
+    "catenary_wire": 4,
+    "contact_point": 5,
+    "contact_wire": 6,
+    "cross_span_wire": 7,
+    "dropper": 8,
+    "jumper_wire": 9,
+    "ohe_insulator": 10,
+    "ohe_mast": 11,
+    "ohe_portal_gantry": 12,
+    "other_background": 13,
+    "section _insulator_assembly": 14,
+    "tree_vegetation": 15
+  },
+  "active_classes": [
+    {
+      "model_index": 0,
+      "torchvision_label": 1,
+      "canonical_id": 0,
+      "category_name": "bridge_structure",
+      "supercategory": "ohe_railway",
+      "total_instances": 1059,
+      "image_count": 63,
+      "notes": ""
+    },
+    {
+      "model_index": 1,
+      "torchvision_label": 2,
+      "canonical_id": 1,
+      "category_name": "cantilever_assembly",
+      "supercategory": "ohe_railway",
+      "total_instances": 784,
+      "image_count": 84,
+      "notes": "Not present in Normal category list; Not present in Bridge category list"
+    },
+    {
+      "model_index": 2,
+      "torchvision_label": 3,
+      "canonical_id": 2,
+      "category_name": "carbon_strip",
+      "supercategory": "ohe_railway",
+      "total_instances": 584,
+      "image_count": 583,
+      "notes": ""
+    },
+    {
+      "model_index": 3,
+      "torchvision_label": 4,
+      "canonical_id": 3,
+      "category_name": "catenary_wire",
+      "supercategory": "ohe_railway",
+      "total_instances": 3676,
+      "image_count": 588,
+      "notes": ""
+    },
+    {
+      "model_index": 4,
+      "torchvision_label": 5,
+      "canonical_id": 4,
+      "category_name": "contact_point",
+      "supercategory": "ohe_railway",
+      "total_instances": 583,
+      "image_count": 582,
+      "notes": ""
+    },
+    {
+      "model_index": 5,
+      "torchvision_label": 6,
+      "canonical_id": 5,
+      "category_name": "contact_wire",
+      "supercategory": "ohe_railway",
+      "total_instances": 2589,
+      "image_count": 589,
+      "notes": ""
+    },
+    {
+      "model_index": 6,
+      "torchvision_label": 7,
+      "canonical_id": 6,
+      "category_name": "cross_span_wire",
+      "supercategory": "ohe_railway",
+      "total_instances": 410,
+      "image_count": 44,
+      "notes": ""
+    },
+    {
+      "model_index": 7,
+      "torchvision_label": 8,
+      "canonical_id": 7,
+      "category_name": "dropper",
+      "supercategory": "ohe_railway",
+      "total_instances": 488,
+      "image_count": 270,
+      "notes": ""
+    },
+    {
+      "model_index": 8,
+      "torchvision_label": 9,
+      "canonical_id": 8,
+      "category_name": "jumper_wire",
+      "supercategory": "ohe_railway",
+      "total_instances": 10,
+      "image_count": 3,
+      "notes": "Not present in Normal category list; Not present in Bridge category list"
+    },
+    {
+      "model_index": 9,
+      "torchvision_label": 10,
+      "canonical_id": 10,
+      "category_name": "ohe_insulator",
+      "supercategory": "ohe_railway",
+      "total_instances": 219,
+      "image_count": 146,
+      "notes": ""
+    },
+    {
+      "model_index": 10,
+      "torchvision_label": 11,
+      "canonical_id": 11,
+      "category_name": "ohe_mast",
+      "supercategory": "ohe_railway",
+      "total_instances": 41,
+      "image_count": 34,
+      "notes": ""
+    },
+    {
+      "model_index": 11,
+      "torchvision_label": 12,
+      "canonical_id": 12,
+      "category_name": "ohe_portal_gantry",
+      "supercategory": "ohe_railway",
+      "total_instances": 826,
+      "image_count": 164,
+      "notes": ""
+    },
+    {
+      "model_index": 12,
+      "torchvision_label": 13,
+      "canonical_id": 13,
+      "category_name": "other_background",
+      "supercategory": "ohe_railway",
+      "total_instances": 13,
+      "image_count": 13,
+      "notes": ""
+    },
+    {
+      "model_index": 13,
+      "torchvision_label": 14,
+      "canonical_id": 15,
+      "category_name": "section _insulator_assembly",
+      "supercategory": "ohe_railway",
+      "total_instances": 25,
+      "image_count": 5,
+      "notes": "Whitespace anomaly preserved verbatim: 'section _insulator_assembly'"
+    },
+    {
+      "model_index": 14,
+      "torchvision_label": 15,
+      "canonical_id": 18,
+      "category_name": "tree_vegetation",
+      "supercategory": "ohe_railway",
+      "total_instances": 20,
+      "image_count": 9,
+      "notes": ""
+    }
+  ],
+  "inactive_classes": [
+    {
+      "canonical_id": 9,
+      "category_name": "non_ohe_pole",
+      "total_instances": 0,
+      "reason": "Zero annotation instances present in raw Label Studio exports"
+    },
+    {
+      "canonical_id": 14,
+      "category_name": "registration_assembly",
+      "total_instances": 0,
+      "reason": "Zero annotation instances present in raw Label Studio exports"
+    },
+    {
+      "canonical_id": 16,
+      "category_name": "signal_structure",
+      "total_instances": 0,
+      "reason": "Zero annotation instances present in raw Label Studio exports"
+    },
+    {
+      "canonical_id": 17,
+      "category_name": "tensioning_assembly",
+      "total_instances": 0,
+      "reason": "Zero annotation instances present in raw Label Studio exports"
+    }
+  ]
+}

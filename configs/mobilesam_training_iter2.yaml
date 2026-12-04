@@ -1,0 +1,120 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# MobileSAM Fine-Tuning Pipeline Configuration - Iteration 2
+# Focus: Optimizer Evaluation, Modular Loss (Focal+Dice+Boundary),
+#        Oracle Prompting (Box vs. Box+Point), and Optuna Integration
+# Target Hardware: Windows 11, Intel Core i5-1135G7 (CPU-only), 16 GB RAM
+# ==============================================================================
+
+pipeline:
+  name: "mobilesam_ohe_finetuning_pipeline_iter2"
+  version: "2.0_mobilesam"
+  description: "Iteration 2: Optimizer comparison, composite boundary loss, oracle prompt experiments, and Optuna"
+
+dataset:
+  unified_coco: "04_datasets/processed/unified_coco.json"
+  splits_manifest: "04_datasets/splits/manifest_splits.csv"
+  train_coco: "04_datasets/splits/train_coco.json"
+  val_coco: "04_datasets/splits/val_coco.json"
+  test_coco: "04_datasets/splits/test_coco.json"
+  canonical_mapping: "canonical_class_mapping.json"
+  model_mapping: "model_class_mapping.json"
+  prepared_data_dir: "04_datasets/mobilesam/prepared"
+  images_dir: "02_raw_data/label_studio_frames"
+  image_dimensions: [640, 480]       # [width, height]
+
+model:
+  architecture: "vit_t"
+  checkpoint_path: "06_models/mobilesam/mobile_sam.pt"
+  device: "cpu"
+  input_resolution: 1024              # Standard MobileSAM square canvas
+  mask_threshold: 0.0                 # Logit threshold for binary mask
+
+# Reusing disk-backed embedding cache from Phase 3b
+caching:
+  cache_dir: "04_datasets/mobilesam/embeddings"
+  storage_dtype: "float16"            # FP16 disk footprint (~130 KB per image embedding)
+  cache_train: true
+  cache_val: true
+  cache_test: false                   # Strictly false; test split untouched
+  verify_checksums: true
+
+# Oracle Prompt Configuration
+prompts:
+  mode: "box"                         # Options: "box" or "box_point"
+  point_selection: "distance_transform" # Strictly distance transform (pole of inaccessibility)
+  point_label: 1                      # 1 indicates positive foreground prompt
+
+training:
+  # Initial experiments strictly frozen
+  experiment_mode: "frozen_encoder"
+  random_seed: 42
+  cpu_threads: 4                      # 4 threads for stable thermal performance
+
+  # Timing Note: Measured average duration on this CPU is 2,043.34 seconds (~34.06 minutes)
+  # across completed Epochs 4 and 5 in Iteration 1.
+  epochs: 5
+  batch_size: 2                       # Images per batch
+  max_prompts_per_image: 16           # Sub-sample prompts per image to bound CPU memory
+  gradient_accumulation_steps: 2      # Effective batch size = 4
+
+  # Optimizer: "Adam" or "AdamW"
+  optimizer: "AdamW"
+  learning_rate: 0.0001               # Decoder & Prompt Encoder initial LR
+  encoder_learning_rate: 0.00001      # Reserved if selective unfreezing is explored
+  weight_decay: 0.0001
+
+  # Scheduler
+  scheduler: "cosine"
+  min_lr: 0.000001                    # eta_min
+  warmup_epochs: 1
+  grad_clip_norm: 1.0
+
+  # Early stopping & checkpoints
+  early_stopping_patience: 3
+  early_stopping_metric: "val_mean_iou"
+  checkpoint_frequency_epochs: 1
+  save_dir: "06_models/mobilesam_iter2"
+  best_checkpoint_name: "mobilesam_best_decoder_iter2.pth"
+  last_checkpoint_name: "mobilesam_last_decoder_iter2.pth"
+  num_workers: 0
+
+# Configurable Composite Loss Suite
+loss:
+  # Supported types:
+  #   - "bce_dice_iou"
+  #   - "focal_dice_iou"
+  #   - "bce_dice_boundary"
+  #   - "focal_dice_boundary_iou"
+  type: "focal_dice_boundary_iou"
+  bce_weight: 0.0
+  focal_weight: 1.0
+  focal_gamma: 2.0                    # Downweights easy background pixels in sky/bridge voids
+  dice_weight: 1.0
+  boundary_weight: 0.25               # Differentiable 2D Laplacian boundary penalty
+  iou_weight: 0.2                     # SAM IoU head regression loss
+
+augmentation:
+  box_jitter:
+    enabled: true
+    max_jitter_ratio: 0.05            # +/- 5% box dimension perturbation
+    min_box_size: 2.0
+
+evaluation:
+  output_dir: "08_outputs/mobilesam_iter2"
+  boundary_iou_tolerances: [2, 4]     # Primary: 2px (fine wires), Secondary: 4px (structures)
+  visualize_sample_count: 6
+
+optuna:
+  enabled: false
+  study_name: "mobilesam_iter2_optuna"
+  n_trials: 4                         # Conservative trial budget for CPU execution
+  max_epochs_per_trial: 3             # Bounded trial epoch limit to manage computational budget
+  seed: 42
+  pruner_startup_trials: 2
+  pruner_warmup_steps: 1
+  storage_db: "08_outputs/mobilesam_iter2/optuna/optuna_study.db"
+
+experiment:
+  name: "OHE_MobileSAM_FineTuning"
+  tracking_uri: "07_experiments/mlruns"

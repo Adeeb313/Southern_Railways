@@ -1,0 +1,84 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# Phase 2: Faster R-CNN Object Detection Preprocessing & Dataset Configuration
+# Architecture: Faster R-CNN with ResNet-50-FPN
+# ==============================================================================
+
+pipeline:
+  name: "ohe_detection_preprocessing_pipeline"
+  phase: "2.0_detection_preparation"
+  target_architecture: "fasterrcnn_resnet50_fpn"
+  framework: "torchvision"
+  dry_run_default: false
+
+source_paths:
+  raw_images_dir: "02_raw_data/label_studio_frames"
+  raw_subsets:
+    normal: "02_raw_data/label_studio_frames/label_studio_normal"
+    bridge: "02_raw_data/label_studio_frames/label_studio_bridge"
+    mast: "02_raw_data/label_studio_frames/label_studio_mast"
+  canonical_mapping: "canonical_class_mapping.json"
+  model_mapping: "model_class_mapping.json"
+  manifest_splits: "04_datasets/splits/manifest_splits.csv"
+  split_coco_files:
+    train: "04_datasets/splits/train_coco.json"
+    validation: "04_datasets/splits/val_coco.json"
+    test: "04_datasets/splits/test_coco.json"
+  unified_coco: "04_datasets/processed/unified_coco.json"
+
+target_paths:
+  detection_root: "04_datasets/detection"
+  processed_dir: "04_datasets/detection/processed"
+  manifests_dir: "04_datasets/detection/manifests"
+  reports_dir: "04_datasets/detection/reports"
+  detection_coco_files:
+    train: "04_datasets/detection/processed/train_detection.json"
+    validation: "04_datasets/detection/processed/validation_detection.json"
+    test: "04_datasets/detection/processed/test_detection.json"
+  detection_manifest_csv: "04_datasets/detection/manifests/detection_manifest.csv"
+  preprocessing_report_json: "04_datasets/detection/reports/preprocessing_report.json"
+  annotation_validation_report_json: "04_datasets/detection/reports/annotation_validation_report.json"
+  phase2_output_dir: "08_outputs/phase2_detection_preprocessing"
+
+image_specifications:
+  expected_resolution: [640, 480]  # [width, height] in pixels
+  expected_channels: 3              # RGB
+  expected_format: "JPEG"
+  expected_dtype: "uint8"           # Raw image on disk
+  verify_pixel_integrity: true      # Check finite values, readable header, non-corrupt streams
+  physical_duplication: false       # Non-destructive zero-copy strategy: link to source paths
+
+bounding_box_specifications:
+  source_format: "[x, y, w, h]"     # COCO floating-point pixels
+  target_format: "[x_min, y_min, x_max, y_max]" # TorchVision Faster R-CNN format
+  coordinate_checks:
+    enforce_positive_dims: true     # w > 0, h > 0
+    enforce_within_bounds: true     # 0 <= x_min < x_max <= 640, 0 <= y_min < y_max <= 480
+    enforce_finite: true            # No NaN, inf, or null coordinates
+    discard_thin_wires: false       # Strictly preserve high aspect ratio contact/catenary wires & droppers
+    preserve_overlaps: true         # Retain valid physical intersections (e.g. dropper crossing wire)
+
+class_taxonomy:
+  total_canonical_classes: 19
+  active_classes_count: 15
+  inactive_classes_count: 4
+  background_label_torchvision: 0
+  active_model_indices: "0..14"
+  active_torchvision_labels: "1..15"
+  preserve_verbatim_names:
+    - "section _insulator_assembly"
+  excluded_zero_instance_classes:
+    - "non_ohe_pole"
+    - "registration_assembly"
+    - "signal_structure"
+    - "tensioning_assembly"
+
+splits:
+  strategy: "Alternative_Allocation_A"
+  train_images: 412
+  val_images: 88
+  test_images: 89
+  total_images: 589
+  sequence_groups_count: 22
+  sequence_gap_threshold_ms: 3000
+  min_purge_gap_ms: 5500

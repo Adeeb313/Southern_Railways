@@ -1,0 +1,93 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# MobileSAM Fine-Tuning Pipeline Configuration
+# Architecture: MobileSAM (TinyViT vit_t + Prompt Encoder + Mask Decoder)
+# Target Environment: Windows 11, Intel Core i5-1135G7 (CPU-only), 16 GB RAM
+# ==============================================================================
+
+pipeline:
+  name: "mobilesam_ohe_finetuning_pipeline"
+  version: "1.0_mobilesam"
+  description: "CPU-efficient MobileSAM fine-tuning with cached embeddings, DVC, and MLflow tracking"
+
+dataset:
+  unified_coco: "04_datasets/processed/unified_coco.json"
+  splits_manifest: "04_datasets/splits/manifest_splits.csv"
+  train_coco: "04_datasets/splits/train_coco.json"
+  val_coco: "04_datasets/splits/val_coco.json"
+  test_coco: "04_datasets/splits/test_coco.json"
+  canonical_mapping: "canonical_class_mapping.json"
+  model_mapping: "model_class_mapping.json"
+  prepared_data_dir: "04_datasets/mobilesam/prepared"
+  images_dir: "02_raw_data/label_studio_frames"
+  image_dimensions: [640, 480]       # [width, height]
+
+model:
+  architecture: "vit_t"
+  checkpoint_path: "06_models/mobilesam/mobile_sam.pt"
+  device: "cpu"
+  input_resolution: 1024              # Standard MobileSAM square canvas
+  mask_threshold: 0.0                 # Logit threshold for binary mask (0.0 corresponds to sigmoid 0.5)
+
+# Disk-backed embedding caching configuration (Experiment A)
+caching:
+  cache_dir: "04_datasets/mobilesam/embeddings"
+  storage_dtype: "float16"            # FP16 disk footprint (~130 KB per image embedding)
+  cache_train: true
+  cache_val: true
+  cache_test: false                   # Strictly false; test split untouched
+  verify_checksums: true
+
+training:
+  # Experiment A: frozen_encoder (default, CPU-efficient)
+  # Experiment B: partial_encoder (optional future study)
+  experiment_mode: "frozen_encoder"
+  random_seed: 42
+  cpu_threads: 4                      # Tailored for 4 cores / 8 threads i5-1135G7
+  
+  # Hyperparameters tuned for 16 GB RAM CPU execution
+  epochs: 5
+  batch_size: 2                       # Number of images per batch
+  max_prompts_per_image: 16           # Sub-sample prompts per image to bound CPU memory
+  gradient_accumulation_steps: 2      # Effective batch size = 4
+  
+  # Learning rates
+  learning_rate: 0.0001               # Decoder & Prompt Encoder LR
+  encoder_learning_rate: 0.00001      # Active only for Experiment B
+  weight_decay: 0.0001
+  
+  # Optimization
+  optimizer: "AdamW"
+  scheduler: "cosine"
+  warmup_epochs: 1
+  grad_clip_norm: 1.0
+  
+  # Early stopping & checkpoints
+  early_stopping_patience: 3
+  early_stopping_metric: "val_mean_iou"
+  checkpoint_frequency_epochs: 1
+  save_dir: "06_models/mobilesam_finetuned"
+  best_checkpoint_name: "mobilesam_best_decoder.pth"
+  last_checkpoint_name: "mobilesam_last_decoder.pth"
+  num_workers: 0                      # Multiprocessing disabled on Windows CPU to prevent RAM spikes
+
+# Prompt generation and data augmentation
+augmentation:
+  box_jitter:
+    enabled: true
+    max_jitter_ratio: 0.05            # +/- 5% box dimension expansion/contraction/shift
+    min_box_size: 2.0                 # Minimum width/height in pixels
+
+loss:
+  bce_weight: 1.0
+  dice_weight: 1.0
+  iou_weight: 0.2                     # IoU quality prediction loss weight
+
+evaluation:
+  output_dir: "08_outputs/mobilesam_training"
+  perturbation_levels: [0.0, 0.05, 0.10] # Prompt quality degradation stress tests
+  visualize_sample_count: 6           # Number of preview images per scenario
+
+experiment:
+  name: "OHE_MobileSAM_FineTuning"
+  tracking_uri: "07_experiments/mlruns"

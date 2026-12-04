@@ -1,0 +1,48 @@
+# Southern Railway OHE-MRI Inspection System
+# Phase 3B.2 Complete One-Epoch Baseline Training Configuration
+
+experiment:
+  name: "OHE_MaskRCNN_Baseline"
+  tracking_uri: "07_experiments/mlruns"
+  run_name: "Phase3B2_CPU_Baseline_Epoch1"
+  description: "Phase 3B.2 Complete One-Epoch Baseline Training (412 train images, CPU)"
+
+model:
+  architecture: "maskrcnn_resnet50_fpn"
+  backbone: "resnet50"
+  pretrained: true
+  pretrained_weights: "COCO_V1"
+  num_foreground_classes: 15
+  num_classes: 16  # 15 foreground + 1 __background__ (index 0)
+
+data:
+  dataset_version: "Alternative_Allocation_A"
+  splits_dir: "04_datasets/model_ready"
+  train_annotation_file: "04_datasets/model_ready/train_coco_model_ready.json"
+  val_annotation_file: "04_datasets/model_ready/val_coco_model_ready.json"
+  mapping_file: "model_class_mapping.json"
+  image_resolution: [640, 480]
+  total_training_images: 412
+  total_validation_images: 88
+
+training:
+  device: "cpu"
+  batch_size: 1
+  num_workers: 0
+  random_seed: 42
+  epochs: 1
+  log_interval_batches: 25
+  grad_clip_norm: 10.0
+
+optimizer:
+  type: "SGD"
+  lr: 0.001
+  momentum: 0.9
+  weight_decay: 0.0005
+
+checkpoint:
+  save_dir: "06_models/checkpoints"
+  checkpoint_name: "baseline_maskrcnn_epoch1.pth"
+  output_dir: "08_outputs/phase3b2_baseline"
+  save_summary_json: "08_outputs/phase3b2_baseline/baseline_summary.json"
+  eval_summary_json: "08_outputs/phase3b2_baseline/val_evaluation_summary.json"

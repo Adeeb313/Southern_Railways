@@ -1,0 +1,59 @@
+# Configuration parameters for OHE Railway Dataset Preparation and Splits
+
+dataset:
+  raw_annotations_dir: "03_annotations"
+  raw_images_dir: "02_raw_data/label_studio_frames"
+  processed_dir: "04_datasets/processed"
+  splits_dir: "04_datasets/splits"
+  outputs_dir: "08_outputs/phase2_final"
+
+split:
+  allocation_strategy: "explicit_groups_alternative_a"
+  random_seed: 42
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  sequence_gap_threshold_ms: 3000
+  min_purge_gap_ms: 5500
+  groups:
+    train:
+      - "v1_g00"
+      - "v1_g02"
+      - "v1_g04"
+      - "v1_g05"
+      - "v1_g07"
+      - "v1_g08"
+      - "v1_g10"
+      - "v1_g12"
+      - "v1_g13"
+      - "v1_g14"
+      - "v1_g17"
+      - "v1_g18"
+      - "v1_g20"
+    val:
+      - "v1_g03"
+      - "v1_g06"
+      - "v1_g11"
+      - "v1_g15"
+      - "v1_g16"
+    test:
+      - "v1_g01"
+      - "v1_g09"
+      - "v1_g19"
+      - "v2_g00"
+
+classes:
+  canonical_mapping_file: "canonical_class_mapping.json"
+
+mobilesam:
+  config_file: "configs/mobilesam_training.yaml"
+  architecture: "vit_t"
+  checkpoint: "06_models/mobilesam/mobile_sam.pt"
+  experiment_mode: "frozen_encoder"
+  epochs: 5
+  batch_size: 2
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  random_seed: 42
+  box_jitter_ratio: 0.05
+  storage_dtype: "float16"

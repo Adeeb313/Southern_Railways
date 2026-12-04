@@ -1,0 +1,95 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# MobileSAM Fine-Tuning Pipeline Configuration - Iteration 3 (Experiment B: AdamW)
+# Focus: Pantograph Body Integration + Combined Loss (Focal+Dice+Boundary+IoU)
+# ==============================================================================
+
+pipeline:
+  name: "mobilesam_ohe_finetuning_pipeline_iter3_adamw"
+  version: "3.0_mobilesam"
+  description: "Iteration 3 Experiment B: AdamW + Existing Combined Loss with pantograph_body"
+
+dataset:
+  unified_coco: "04_datasets/processed/unified_coco.json"
+  splits_manifest: "04_datasets/splits/manifest_splits.csv"
+  train_coco: "04_datasets/mobilesam/iteration_3/train_coco_iter3.json"
+  val_coco: "04_datasets/mobilesam/iteration_3/val_coco_iter3.json"
+  test_coco: "04_datasets/splits/test_coco.json"
+  canonical_mapping: "canonical_class_mapping.json"
+  model_mapping: "model_class_mapping.json"
+  prepared_data_dir: "04_datasets/mobilesam/prepared"
+  images_dir: "02_raw_data/label_studio_frames"
+  image_dimensions: [640, 480]
+
+model:
+  architecture: "vit_t"
+  checkpoint_path: "06_models/mobilesam/mobile_sam.pt"
+  device: "cpu"
+  input_resolution: 1024
+  mask_threshold: 0.0
+
+caching:
+  cache_dir: "04_datasets/mobilesam/embeddings"
+  storage_dtype: "float16"
+  cache_train: true
+  cache_val: true
+  cache_test: false
+  verify_checksums: true
+
+prompts:
+  mode: "box"
+  point_selection: "distance_transform"
+  point_label: 1
+
+training:
+  experiment_mode: "frozen_encoder"
+  random_seed: 42
+  cpu_threads: 4
+
+  epochs: 5
+  batch_size: 2
+  max_prompts_per_image: 16
+  gradient_accumulation_steps: 2
+
+  optimizer: "AdamW"
+  learning_rate: 0.0001
+  encoder_learning_rate: 0.00001
+  weight_decay: 0.0001
+
+  scheduler: "cosine"
+  min_lr: 0.000001
+  warmup_epochs: 1
+  grad_clip_norm: 1.0
+
+  early_stopping_patience: 3
+  early_stopping_metric: "val_mean_iou"
+  checkpoint_frequency_epochs: 1
+  save_dir: "06_models/mobilesam_finetuned/iteration_3/adamw"
+  best_checkpoint_name: "mobilesam_best_decoder_iter3_adamw.pth"
+  last_checkpoint_name: "mobilesam_last_decoder_iter3_adamw.pth"
+  num_workers: 0
+
+augmentation:
+  box_jitter:
+    enabled: true
+    max_jitter_ratio: 0.05
+    min_box_size: 2.0
+
+loss:
+  type: "focal_dice_boundary_iou"
+  bce_weight: 0.0
+  focal_weight: 1.0
+  focal_gamma: 2.0
+  dice_weight: 1.0
+  boundary_weight: 0.25
+  iou_weight: 0.2
+
+evaluation:
+  output_dir: "08_outputs/mobilesam_iter3/adamw"
+  boundary_iou_tolerances: [2, 4]
+  visualize_sample_count: 6
+
+experiment:
+  name: "OHE_MobileSAM_FineTuning"
+  run_name: "iter3_adamw_pantograph_combined"
+  tracking_uri: "07_experiments/mlruns"

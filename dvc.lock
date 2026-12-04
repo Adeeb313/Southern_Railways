@@ -1,0 +1,236 @@
+schema: '2.0'
+stages:
+  canonical_mapping:
+    cmd: python 05_source_code/dataset_preparation/canonical_mapping.py
+    deps:
+    - path: 03_annotations/bridge_coco.json
+      hash: md5
+      md5: 8a24f4d0d95379f36bc69fdd49dea65f
+      size: 1749016
+    - path: 03_annotations/mast_coco.json
+      hash: md5
+      md5: bca0f55b46de3bf54b7ddf9009d0ac8e
+      size: 2641044
+    - path: 03_annotations/normal_coco.json
+      hash: md5
+      md5: 290fc17898b4d0db78c15c664773a7cb
+      size: 4231506
+    - path: 05_source_code/dataset_preparation/canonical_mapping.py
+      hash: md5
+      md5: 5594e4addc386af82bda5932da8afb65
+      size: 7067
+    outs:
+    - path: 04_datasets/processed/canonical_class_mapping.csv
+      hash: md5
+      md5: 49f6a67d961859ccd5f2d705b8f82bfb
+      size: 1898
+    - path: 04_datasets/processed/canonical_class_mapping.json
+      hash: md5
+      md5: d1a7f0c3b580a25aaf6ce20baaafc08d
+      size: 9282
+    - path: canonical_class_mapping.csv
+      hash: md5
+      md5: 49f6a67d961859ccd5f2d705b8f82bfb
+      size: 1898
+    - path: canonical_class_mapping.json
+      hash: md5
+      md5: d1a7f0c3b580a25aaf6ce20baaafc08d
+      size: 9282
+  prepare_dataset:
+    cmd: python 05_source_code/dataset_preparation/prepare_dataset.py
+    deps:
+    - path: 03_annotations/bridge_coco.json
+      hash: md5
+      md5: 8a24f4d0d95379f36bc69fdd49dea65f
+      size: 1749016
+    - path: 03_annotations/mast_coco.json
+      hash: md5
+      md5: bca0f55b46de3bf54b7ddf9009d0ac8e
+      size: 2641044
+    - path: 03_annotations/normal_coco.json
+      hash: md5
+      md5: 290fc17898b4d0db78c15c664773a7cb
+      size: 4231506
+    - path: 05_source_code/dataset_preparation/prepare_dataset.py
+      hash: md5
+      md5: c1667a5b008f697184e7a20ff9d8a794
+      size: 13041
+    - path: canonical_class_mapping.json
+      hash: md5
+      md5: d1a7f0c3b580a25aaf6ce20baaafc08d
+      size: 9282
+    - path: manifest.csv
+      hash: md5
+      md5: 870b6480d98af3010dbfdf9cb6993bb0
+      size: 2112359
+    - path: rename_map.csv
+      hash: md5
+      md5: 1cd68b39c48b6238848fc8f7995838ee
+      size: 2920314
+    outs:
+    - path: 04_datasets/processed/exclusion_log.json
+      hash: md5
+      md5: ffc6770b2bf79e34fd2e4e2abd956fd4
+      size: 1342
+    - path: 04_datasets/processed/image_manifest.csv
+      hash: md5
+      md5: 8b409025c478d23accdf2487d0d52bb6
+      size: 131853
+    - path: 04_datasets/processed/unified_coco.json
+      hash: md5
+      md5: b6c7c7d574d2a252b2d94678be9fc676
+      size: 10027990
+  validate_dataset:
+    cmd: python 05_source_code/dataset_preparation/validate_dataset.py
+    deps:
+    - path: 04_datasets/processed/unified_coco.json
+      hash: md5
+      md5: b6c7c7d574d2a252b2d94678be9fc676
+      size: 10027990
+    - path: 05_source_code/dataset_preparation/validate_dataset.py
+      hash: md5
+      md5: 4d39e4f11e762cfb47b6f843255ee97f
+      size: 6315
+    outs:
+    - path: 04_datasets/processed/validation_report.json
+      hash: md5
+      md5: b87e4c64ae9d14ac1baf49c8dda46fbe
+      size: 882
+  split_dataset:
+    cmd: python 05_source_code/dataset_preparation/split_dataset.py
+    deps:
+    - path: 04_datasets/processed/unified_coco.json
+      hash: md5
+      md5: b6c7c7d574d2a252b2d94678be9fc676
+      size: 10027990
+    - path: 05_source_code/dataset_preparation/split_dataset.py
+      hash: md5
+      md5: 1744dbe1b86334bdaa4a6554b6548294
+      size: 10645
+    - path: canonical_class_mapping.json
+      hash: md5
+      md5: d1a7f0c3b580a25aaf6ce20baaafc08d
+      size: 9282
+    params:
+      params.yaml:
+        split.allocation_strategy: explicit_groups_alternative_a
+        split.groups.test:
+        - v1_g01
+        - v1_g09
+        - v1_g19
+        - v2_g00
+        split.groups.train:
+        - v1_g00
+        - v1_g02
+        - v1_g04
+        - v1_g05
+        - v1_g07
+        - v1_g08
+        - v1_g10
+        - v1_g12
+        - v1_g13
+        - v1_g14
+        - v1_g17
+        - v1_g18
+        - v1_g20
+        split.groups.val:
+        - v1_g03
+        - v1_g06
+        - v1_g11
+        - v1_g15
+        - v1_g16
+        split.min_purge_gap_ms: 5500
+        split.sequence_gap_threshold_ms: 3000
+    outs:
+    - path: 04_datasets/splits/manifest_splits.csv
+      hash: md5
+      md5: 6f578f672f587329fc893cd3cffdb10c
+      size: 139266
+    - path: 04_datasets/splits/split_summary.json
+      hash: md5
+      md5: dc60e276a8e1add21a917001cc779d0c
+      size: 1967
+    - path: 04_datasets/splits/test.csv
+      hash: md5
+      md5: 4206d2ffa5ce4a5902a6058b014e33d4
+      size: 21055
+    - path: 04_datasets/splits/test_coco.json
+      hash: md5
+      md5: bc5d1d187ca4b02f0e049947d57295d0
+      size: 1568942
+    - path: 04_datasets/splits/train.csv
+      hash: md5
+      md5: 01dacb557d37914c0da2730e5ae2f8f7
+      size: 97685
+    - path: 04_datasets/splits/train_coco.json
+      hash: md5
+      md5: 9e0ad3d45be9c3edc1de71e47cd1a757
+      size: 7147778
+    - path: 04_datasets/splits/val_coco.json
+      hash: md5
+      md5: a5d6ee5bfe3acdfd8db69b1233bb1671
+      size: 1336719
+    - path: 04_datasets/splits/validation.csv
+      hash: md5
+      md5: 51f0507160d9c21cc4c3439460322b07
+      size: 20842
+  verify_splits:
+    cmd: python 05_source_code/dataset_preparation/verify_splits.py
+    deps:
+    - path: 04_datasets/splits/test_coco.json
+      hash: md5
+      md5: bc5d1d187ca4b02f0e049947d57295d0
+      size: 1568942
+    - path: 04_datasets/splits/train_coco.json
+      hash: md5
+      md5: 9e0ad3d45be9c3edc1de71e47cd1a757
+      size: 7147778
+    - path: 04_datasets/splits/val_coco.json
+      hash: md5
+      md5: a5d6ee5bfe3acdfd8db69b1233bb1671
+      size: 1336719
+    - path: 05_source_code/dataset_preparation/verify_splits.py
+      hash: md5
+      md5: 47bbf77eecb26eee2631f7e2cf692ccf
+      size: 8247
+    outs:
+    - path: 04_datasets/splits/split_verification_report.json
+      hash: md5
+      md5: 2d24f153845a0735c30c40bae7c085f5
+      size: 790
+  visualize_splits:
+    cmd: python 05_source_code/dataset_preparation/visualize_splits.py
+    deps:
+    - path: 04_datasets/splits/manifest_splits.csv
+      hash: md5
+      md5: 6f578f672f587329fc893cd3cffdb10c
+      size: 139266
+    - path: 04_datasets/splits/split_summary.json
+      hash: md5
+      md5: dc60e276a8e1add21a917001cc779d0c
+      size: 1967
+    - path: 05_source_code/dataset_preparation/visualize_splits.py
+      hash: md5
+      md5: 0f242c0753b777a26be5037295ddb2c9
+      size: 11152
+    outs:
+    - path: 08_outputs/phase2_final/class_distribution_by_split.png
+      hash: md5
+      md5: 0044de415fe66024633645371dfcc2eb
+      size: 104224
+    - path: 08_outputs/phase2_final/phase2_split_report.json
+      hash: md5
+      md5: aa9c46828a32cf09093987c8b7e92a0f
+      size: 3357
+    - path: 08_outputs/phase2_final/scenario_distribution_by_split.png
+      hash: md5
+      md5: 853d0e12b491c2a4177ab9bb4abe2b5a
+      size: 46936
+    - path: 08_outputs/phase2_final/split_distribution.png
+      hash: md5
+      md5: 1d31f2e3b0e03951df9af1b8acd21a50
+      size: 44208
+    - path: 08_outputs/phase2_final/temporal_sequence_timeline.png
+      hash: md5
+      md5: 7136a9d2fcec5bce3c3eb0e46444839d
+      size: 61559

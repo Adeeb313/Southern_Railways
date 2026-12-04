@@ -1,0 +1,83 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# Phase 3: Faster R-CNN Detection Training Data Augmentation Configuration
+# Framework: PyTorch / TorchVision v2 (torchvision.transforms.v2)
+# ==============================================================================
+
+pipeline:
+  name: "ohe_detection_augmentation_pipeline"
+  phase: "3.0_training_augmentation"
+  target_architecture: "fasterrcnn_resnet50_fpn"
+  framework: "torchvision.transforms.v2"
+  random_seed: 42
+
+# General settings
+settings:
+  reproducible: true
+  coordinate_format: "XYXY"          # [x_min, y_min, x_max, y_max]
+  image_resolution: [640, 480]       # [width, height]
+  enforce_sanitization: true         # Clamp to image boundaries, filter negative/zero dimensions
+  discard_thin_wires: false          # Strictly prevent filtering thin wires or small contact points
+  min_box_size: 1.0                  # Minimum width/height in pixels to retain (prevents zero-area boxes)
+
+# Photometric transformations (affects pixel values only; NEVER alters box coordinates)
+photometric:
+  color_jitter:
+    enabled: true
+    probability: 0.50
+    brightness: 0.10                 # +/- 10% brightness jitter ([0.9, 1.1])
+    contrast: 0.10                   # +/- 10% contrast jitter ([0.9, 1.1])
+    saturation: 0.00                 # Disabled (preserves real rail electrification hues)
+    hue: 0.00                        # Disabled (avoids unphysical color shifts)
+  
+  gaussian_blur:
+    enabled: true
+    probability: 0.05                # Very mild blur with low probability (5%)
+    kernel_size: [3, 3]              # Small kernel to prevent obliterating thin wires
+    sigma: [0.1, 0.8]
+
+  gaussian_noise:
+    enabled: false                   # Disabled by default
+    probability: 0.00
+    mean: 0.0
+    std: 0.01
+
+# Geometric transformations (strictly synchronized with bounding-box coordinates)
+geometric:
+  horizontal_flip:
+    enabled: false                   # Disabled by default (configurable)
+    probability: 0.50
+
+  scale_and_translation:
+    enabled: true
+    probability: 0.50
+    scale_range: [0.98, 1.02]        # Conservative scaling: 0.98 to 1.02
+    max_translation_ratio: [0.01, 0.01] # Max 1% translation (6.4 px horizontal, 4.8 px vertical)
+
+  # Strictly PROHIBITED transformations in OHE railway inspection
+  prohibited_transforms:
+    vertical_flip: false             # Violates gravitational catenary and pantograph orientation
+    rotation: false                  # Inflat axis-aligned bounding boxes around thin wires
+    random_crop: false               # Cuts long horizontal cables and small contact points
+    mosaic: false                    # Destroys structural continuity of catenary spans
+    mixup: false                     # Blends unphysical electrical overhead geometries
+
+# Rare-class preservation monitoring thresholds
+rare_classes:
+  monitoring_list:
+    - "jumper_wire"
+    - "other_background"
+    - "section _insulator_assembly"
+    - "ohe_mast"
+    - "tree_vegetation"
+  alert_if_retention_below: 1.00     # 100% retention required; any dropped rare class triggers alert
+
+# Paths and dataset metadata
+paths:
+  train_detection_json: "04_datasets/detection/processed/train_detection.json"
+  val_detection_json: "04_datasets/detection/processed/validation_detection.json"
+  test_detection_json: "04_datasets/detection/processed/test_detection.json"
+  detection_manifest_csv: "04_datasets/detection/manifests/detection_manifest.csv"
+  model_mapping: "model_class_mapping.json"
+  preview_output_dir: "08_outputs/phase3_augmentation/previews"
+  validation_report_json: "08_outputs/phase3_augmentation/augmentation_validation_report.json"

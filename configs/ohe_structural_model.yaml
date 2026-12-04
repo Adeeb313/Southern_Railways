@@ -1,0 +1,91 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# Independent Model: OHE Structural Understanding & Contact-Point Localization
+# Architecture: Pretrained MobileNetV3-Large + FPN + Heads A, B, C (Head D Deferred)
+# Target Hardware: Windows 11, Intel Core i5-1135G7 (CPU-only), 16 GB RAM
+# ==============================================================================
+
+pipeline:
+  name: "ohe_structural_understanding_pipeline"
+  version: "1.0_ohe_structural"
+  description: "Multi-task OHE semantic segmentation, wire continuity, and contact-point localization"
+
+dataset:
+  train_coco: "04_datasets/mobilesam/iteration_3/train_coco_iter3.json"
+  val_coco: "04_datasets/mobilesam/iteration_3/val_coco_iter3.json"
+  # test_coco is strictly excluded from target generation and model selection
+  images_dir: "02_raw_data/label_studio_frames"
+  targets_dir: "04_datasets/ohe_structural/targets"
+  image_width: 640
+  image_height: 480
+  ignore_index: 255
+
+# 17-class Semantic Segmentation Mapping (Head A):
+# 0 = __background__
+# 1..15 = 15 active classes from model_class_mapping.json (including bridge_structure, other_background, tree_vegetation)
+# 16 = pantograph_body (sparse pseudo-label; masked out on frames without pantograph_body annotation)
+classes:
+  num_classes: 17
+  background_id: 0
+  sparse_masked_classes:
+    - "pantograph_body"
+  name_to_id:
+    "__background__": 0
+    "bridge_structure": 1
+    "cantilever_assembly": 2
+    "carbon_strip": 3
+    "catenary_wire": 4
+    "contact_point": 5
+    "contact_wire": 6
+    "cross_span_wire": 7
+    "dropper": 8
+    "jumper_wire": 9
+    "ohe_insulator": 10
+    "ohe_mast": 11
+    "ohe_portal_gantry": 12
+    "other_background": 13
+    "section _insulator_assembly": 14
+    "tree_vegetation": 15
+    "pantograph_body": 16
+  wire_classes:
+    - "contact_wire"
+    - "catenary_wire"
+    - "dropper"
+    - "jumper_wire"
+    - "cross_span_wire"
+
+target_generation:
+  affinity_stride: 4                  # Stride /4 grid -> 120 x 160
+  tangent_window_radius: 4            # Local geodesic/spatial window for tangent fitting
+  border_exit_margin_px: 3            # Endpoints within 3px of frame border tagged as frame_exit
+  endpoint_sigma_px: 3.0
+  contact_point_sigma_px: 4.0
+  min_component_area_px: 4
+
+model:
+  backbone: "mobilenetv3_large_100"
+  pretrained: true
+  fpn_channels: 128
+  heads:
+    head_a_segmentation: true
+    head_b_wire_continuity: true
+    head_c_contact_point: true
+    head_d_graph: false               # Deferred until verified relationship labels exist
+
+training:
+  random_seed: 42
+  cpu_threads: 4
+  batch_size: 4
+  epochs: 30
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  save_dir: "06_models/ohe_structural"
+  num_workers: 0
+
+outputs:
+  output_dir: "08_outputs/ohe_structural"
+  target_vis_dir: "08_outputs/ohe_structural/target_visualizations"
+
+experiment:
+  name: "OHE_Structural_Understanding"
+  tracking_uri: "07_experiments/mlruns"

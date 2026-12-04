@@ -1,0 +1,209 @@
+stages:
+  canonical_mapping:
+    cmd: python 05_source_code/dataset_preparation/canonical_mapping.py
+    deps:
+      - 03_annotations/normal_coco.json
+      - 03_annotations/bridge_coco.json
+      - 03_annotations/mast_coco.json
+      - 05_source_code/dataset_preparation/canonical_mapping.py
+    outs:
+      - canonical_class_mapping.json:
+          cache: false
+      - canonical_class_mapping.csv:
+          cache: false
+      - 04_datasets/processed/canonical_class_mapping.json:
+          cache: false
+      - 04_datasets/processed/canonical_class_mapping.csv:
+          cache: false
+
+  prepare_dataset:
+    cmd: python 05_source_code/dataset_preparation/prepare_dataset.py
+    deps:
+      - canonical_class_mapping.json
+      - rename_map.csv
+      - manifest.csv
+      - 03_annotations/normal_coco.json
+      - 03_annotations/bridge_coco.json
+      - 03_annotations/mast_coco.json
+      - 05_source_code/dataset_preparation/prepare_dataset.py
+    outs:
+      - 04_datasets/processed/unified_coco.json
+      - 04_datasets/processed/exclusion_log.json:
+          cache: false
+      - 04_datasets/processed/image_manifest.csv:
+          cache: false
+
+  validate_dataset:
+    cmd: python 05_source_code/dataset_preparation/validate_dataset.py
+    deps:
+      - 04_datasets/processed/unified_coco.json
+      - 05_source_code/dataset_preparation/validate_dataset.py
+    outs:
+      - 04_datasets/processed/validation_report.json:
+          cache: false
+
+  split_dataset:
+    cmd: python 05_source_code/dataset_preparation/split_dataset.py
+    params:
+      - split.allocation_strategy
+      - split.groups.train
+      - split.groups.val
+      - split.groups.test
+      - split.sequence_gap_threshold_ms
+      - split.min_purge_gap_ms
+    deps:
+      - 04_datasets/processed/unified_coco.json
+      - 05_source_code/dataset_preparation/split_dataset.py
+      - canonical_class_mapping.json
+    outs:
+      - 04_datasets/splits/train_coco.json
+      - 04_datasets/splits/val_coco.json
+      - 04_datasets/splits/test_coco.json
+      - 04_datasets/splits/train.csv:
+          cache: false
+      - 04_datasets/splits/validation.csv:
+          cache: false
+      - 04_datasets/splits/test.csv:
+          cache: false
+      - 04_datasets/splits/manifest_splits.csv:
+          cache: false
+      - 04_datasets/splits/split_summary.json:
+          cache: false
+
+  verify_splits:
+    cmd: python 05_source_code/dataset_preparation/verify_splits.py
+    deps:
+      - 04_datasets/splits/train_coco.json
+      - 04_datasets/splits/val_coco.json
+      - 04_datasets/splits/test_coco.json
+      - 05_source_code/dataset_preparation/verify_splits.py
+    outs:
+      - 04_datasets/splits/split_verification_report.json:
+          cache: false
+
+  visualize_splits:
+    cmd: python 05_source_code/dataset_preparation/visualize_splits.py
+    deps:
+      - 04_datasets/splits/split_summary.json
+      - 04_datasets/splits/manifest_splits.csv
+      - 05_source_code/dataset_preparation/visualize_splits.py
+    outs:
+      - 08_outputs/phase2_final/split_distribution.png:
+          cache: false
+      - 08_outputs/phase2_final/class_distribution_by_split.png:
+          cache: false
+      - 08_outputs/phase2_final/scenario_distribution_by_split.png:
+          cache: false
+      - 08_outputs/phase2_final/temporal_sequence_timeline.png:
+          cache: false
+      - 08_outputs/phase2_final/phase2_split_report.json:
+          cache: false
+
+  mobilesam_prepare:
+    cmd: python 05_source_code/mobilesam/prepare_data.py --config configs/mobilesam_training.yaml
+    deps:
+      - 04_datasets/splits/train_coco.json
+      - 04_datasets/splits/val_coco.json
+      - 04_datasets/splits/test_coco.json
+      - canonical_class_mapping.json
+      - configs/mobilesam_training.yaml
+      - 05_source_code/mobilesam/prepare_data.py
+    outs:
+      - 04_datasets/mobilesam/prepared/dataset_preparation_report.json:
+          cache: false
+      - 04_datasets/mobilesam/prepared/exclusion_log.json:
+          cache: false
+      - 04_datasets/mobilesam/prepared/instances_manifest.csv:
+          cache: false
+
+  mobilesam_cache_embeddings:
+    cmd: python 05_source_code/mobilesam/cache_embeddings.py --config configs/mobilesam_training.yaml
+    deps:
+      - 04_datasets/mobilesam/prepared/dataset_preparation_report.json
+      - 04_datasets/splits/train_coco.json
+      - 04_datasets/splits/val_coco.json
+      - 06_models/mobilesam/mobile_sam.pt
+      - 05_source_code/mobilesam/cache_embeddings.py
+      - configs/mobilesam_training.yaml
+    outs:
+      - 04_datasets/mobilesam/embeddings/cache_manifest.json:
+          cache: false
+      - 04_datasets/mobilesam/embeddings/train:
+          cache: true
+      - 04_datasets/mobilesam/embeddings/val:
+          cache: true
+
+  mobilesam_baseline_evaluate:
+    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type baseline --split val
+    deps:
+      - 04_datasets/mobilesam/embeddings/cache_manifest.json
+      - 04_datasets/splits/val_coco.json
+      - 06_models/mobilesam/mobile_sam.pt
+      - 05_source_code/mobilesam/evaluate_mobilesam.py
+      - configs/mobilesam_training.yaml
+    outs:
+      - 08_outputs/mobilesam_training/baseline_val/evaluation_report.json:
+          cache: false
+      - 08_outputs/mobilesam_training/baseline_val/class_metrics.csv:
+          cache: false
+      - 08_outputs/mobilesam_training/baseline_val/scenario_metrics.csv:
+          cache: false
+
+  mobilesam_train:
+    cmd: python 05_source_code/mobilesam/train_mobilesam.py --config configs/mobilesam_training.yaml
+    deps:
+      - 04_datasets/mobilesam/embeddings/cache_manifest.json
+      - 04_datasets/splits/train_coco.json
+      - 04_datasets/splits/val_coco.json
+      - 06_models/mobilesam/mobile_sam.pt
+      - 05_source_code/mobilesam/train_mobilesam.py
+      - configs/mobilesam_training.yaml
+    outs:
+      - 06_models/mobilesam_finetuned/mobilesam_best_decoder.pth:
+          cache: true
+      - 06_models/mobilesam_finetuned/mobilesam_last_decoder.pth:
+          cache: true
+      - 06_models/mobilesam_finetuned/training_history.json:
+          cache: false
+
+  mobilesam_evaluate:
+    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type finetuned --split val
+    deps:
+      - 06_models/mobilesam_finetuned/mobilesam_best_decoder.pth
+      - 04_datasets/splits/val_coco.json
+      - 05_source_code/mobilesam/evaluate_mobilesam.py
+      - configs/mobilesam_training.yaml
+    outs:
+      - 08_outputs/mobilesam_training/finetuned_val/evaluation_report.json:
+          cache: false
+      - 08_outputs/mobilesam_training/finetuned_val/class_metrics.csv:
+          cache: false
+      - 08_outputs/mobilesam_training/finetuned_val/scenario_metrics.csv:
+          cache: false
+
+  mobilesam_visualize:
+    cmd: python 05_source_code/mobilesam/visualize_predictions.py --config configs/mobilesam_training.yaml
+    deps:
+      - 06_models/mobilesam_finetuned/mobilesam_best_decoder.pth
+      - 06_models/mobilesam/mobile_sam.pt
+      - 04_datasets/splits/val_coco.json
+      - 05_source_code/mobilesam/visualize_predictions.py
+      - configs/mobilesam_training.yaml
+    outs:
+      - 08_outputs/mobilesam_training/visualizations:
+          cache: false
+
+  mobilesam_test_evaluate:
+    cmd: python 05_source_code/mobilesam/evaluate_mobilesam.py --config configs/mobilesam_training.yaml --eval-type test --split test
+    deps:
+      - 06_models/mobilesam_finetuned/mobilesam_best_decoder.pth
+      - 04_datasets/splits/test_coco.json
+      - 05_source_code/mobilesam/evaluate_mobilesam.py
+      - configs/mobilesam_training.yaml
+    outs:
+      - 08_outputs/mobilesam_training/test_test/evaluation_report.json:
+          cache: false
+      - 08_outputs/mobilesam_training/test_test/class_metrics.csv:
+          cache: false
+      - 08_outputs/mobilesam_training/test_test/scenario_metrics.csv:
+          cache: false

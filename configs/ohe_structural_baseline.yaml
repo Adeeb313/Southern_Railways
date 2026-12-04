@@ -1,0 +1,69 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# OHE Structural Understanding — Experiment A: Baseline (Head A + Head C only)
+# Backbone: EfficientNet-B0 (Pretrained ImageNet, Offline Cached) + FPN (128 ch)
+# ==============================================================================
+
+pipeline:
+  name: "ohe_structural_baseline"
+  version: "1.0_ohe_structural"
+  description: "Experiment A (Baseline): Segmentation (Head A) + Contact-Point (Head C); Head B disabled"
+
+dataset:
+  train_coco: "04_datasets/mobilesam/iteration_3/train_coco_iter3.json"
+  val_coco: "04_datasets/mobilesam/iteration_3/val_coco_iter3.json"
+  targets_dir: "04_datasets/ohe_structural/targets"
+  image_width: 640
+  image_height: 480
+  ignore_index: 255
+
+classes:
+  num_classes: 17
+  background_id: 0
+  pantograph_class_id: 16
+  contact_wire_id: 6
+  carbon_strip_id: 3
+
+model:
+  backbone: "efficientnet_b0"
+  pretrained: true
+  offline_only: true
+  fpn_channels: 128
+  heads:
+    head_a_segmentation: true
+    head_b_wire_continuity: false     # Disabled for Experiment A Baseline
+    head_c_contact_point: true
+    head_d_graph: false
+
+loss_weights:
+  seg: 1.0
+  centerline: 1.0
+  orientation_undir: 0.5
+  tangent_dir: 0.5
+  endpoint_interior: 1.0
+  endpoint_exit: 0.5
+  affinity: 0.5
+  contact_point: 1.0
+
+training:
+  random_seed: 42
+  cpu_threads: 4
+  batch_size: 4
+  epochs: 15
+  optimizer: "AdamW"
+  backbone_lr: 0.0001                 # Gentle LR for pretrained EfficientNet-B0
+  heads_lr: 0.0005                    # 5x higher LR for randomly initialized FPN + Heads
+  weight_decay: 0.0001
+  scheduler: "cosine"
+  min_lr: 0.000001
+  grad_clip_norm: 1.0
+  num_workers: 0
+  save_dir: "06_models/ohe_structural/baseline"
+
+outputs:
+  output_dir: "08_outputs/ohe_structural/baseline"
+
+experiment:
+  name: "OHE_Structural_Understanding"
+  run_name: "ohe_structural_baseline_exp_a"
+  tracking_uri: "07_experiments/mlruns"

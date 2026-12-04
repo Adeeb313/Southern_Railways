@@ -1,0 +1,45 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+env/
+
+# Secrets & Local Environment
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+
+# Raw & Processed Datasets (tracked via DVC / external storage, not Git)
+02_raw_data/
+03_annotations/
+04_datasets/
+
+# Model Checkpoints & Weights
+06_models/
+*.pth
+*.pt
+*.onnx
+*.safetensors
+
+# Experiment Tracking & Outputs
+07_experiments/mlruns/
+08_outputs/
+09_archive/
+
+# DVC local cache & temp
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
