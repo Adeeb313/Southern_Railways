@@ -43,3 +43,12 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Streamlit App Runtime & Transient Artifacts
+01_documentation/uploads/
+01_documentation/outputs/
+01_documentation/logs/
+01_documentation/runtime/
+01_documentation/database/*.db
+Users/
+kernel.errors.txt

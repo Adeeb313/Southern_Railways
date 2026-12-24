@@ -1,0 +1,205 @@
+/* assets/style.css
+   Corporate theme derived from the AI SPRY brand palette:
+   deep blue -> cyan (primary), orange -> red (accent/alerts).
+   Loaded once via components/header.py:inject_global_styles(). */
+
+:root {
+    --brand-blue-dark: #14356B;
+    --brand-blue: #1B5FA8;
+    --brand-cyan: #00A6C8;
+    --brand-orange: #F07D0A;
+    --brand-red: #D6301A;
+    --brand-bg: #F4F6F9;
+    --brand-card: #FFFFFF;
+    --brand-border: #E3E8EF;
+    --brand-text: #1F2937;
+    --brand-muted: #64748B;
+}
+
+/* ---- page shell ---------------------------------------------------- */
+.stApp {
+    background: var(--brand-bg);
+}
+section.main > div.block-container {
+    padding-top: 1.2rem;
+    max-width: 1280px;
+}
+
+/* ---- top brand header ------------------------------------------------ */
+.brand-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+    background: linear-gradient(90deg, var(--brand-blue-dark) 0%, var(--brand-blue) 55%, var(--brand-cyan) 100%);
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(20, 53, 107, 0.18);
+}
+.brand-header img {
+    height: 46px;
+    border-radius: 8px;
+    background: white;
+    padding: 4px 8px;
+}
+.brand-header .brand-title {
+    color: white;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+.brand-header .brand-subtitle {
+    color: rgba(255,255,255,0.88);
+    font-size: 0.92rem;
+    margin: 2px 0 0 0;
+}
+.brand-header .brand-status {
+    margin-left: auto;
+    text-align: right;
+}
+.status-pill {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.status-idle { background: rgba(255,255,255,0.18); color: #fff; }
+.status-processing { background: #FFF3CD; color: #7A5B00; }
+.status-completed { background: #D9F2E3; color: #0B6B3A; }
+.status-failed { background: #FBDADA; color: #8A1414; }
+.status-mock { background: #FDEBD3; color: #8A4B00; }
+
+/* ---- sidebar --------------------------------------------------------- */
+[data-testid="stSidebar"] {
+    background: var(--brand-blue-dark);
+}
+[data-testid="stSidebar"] * {
+    color: #EAF1FB;
+}
+.sidebar-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 2px 16px 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 14px;
+}
+.sidebar-logo-wrap img {
+    height: 34px;
+    background: white;
+    border-radius: 6px;
+    padding: 3px 6px;
+}
+.sidebar-logo-wrap .name {
+    font-weight: 700;
+    font-size: 1.02rem;
+}
+.sidebar-logo-wrap .tagline {
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+.sidebar-section-title {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    opacity: 0.65;
+    margin: 16px 0 6px 2px;
+}
+.history-item {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+}
+.history-item + div {
+    margin-bottom: 8px;
+}
+.history-item .h-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.history-item .h-meta {
+    font-size: 0.72rem;
+    opacity: 0.7;
+}
+
+/* ---- cards / metrics --------------------------------------------------- */
+.metric-card {
+    background: var(--brand-card);
+    border: 1px solid var(--brand-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+div[data-testid="stMetric"] {
+    background: var(--brand-card);
+    border: 1px solid var(--brand-border);
+    border-radius: 12px;
+    padding: 12px 14px 8px 14px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+/* ---- severity badges ---------------------------------------------------- */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+.badge-critical { background: #FBDADA; color: #8A1414; }
+.badge-warning  { background: #FFF3CD; color: #7A5B00; }
+.badge-normal   { background: #D9F2E3; color: #0B6B3A; }
+
+/* ---- upload dropzone ------------------------------------------------------ */
+[data-testid="stFileUploaderDropzone"] {
+    border: 2px dashed var(--brand-blue);
+    background: #F0F6FC;
+    border-radius: 12px;
+}
+
+/* ---- buttons ------------------------------------------------------------- */
+.stButton>button, .stDownloadButton>button {
+    border-radius: 8px;
+    font-weight: 600;
+    border: 1px solid var(--brand-blue);
+}
+.stButton>button[kind="primary"], .stDownloadButton>button[kind="primary"] {
+    background: var(--brand-blue);
+    border-color: var(--brand-blue);
+}
+
+/* ---- empty state ----------------------------------------------------------- */
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--brand-muted);
+}
+.empty-state .icon { font-size: 2.4rem; margin-bottom: 8px; }
+
+/* ---- native Streamlit HTML header/card refinements ----------------------- */
+.brand-copy {
+    min-width: 0;
+}
+.brand-header .brand-title {
+    display: block;
+}
+.brand-header .brand-subtitle {
+    display: block;
+}
+[data-testid="stSidebar"] .history-item {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+[data-testid="stSidebar"] div[data-testid="stVerticalBlockBorderWrapper"] {
+    margin-bottom: 8px;
+}

@@ -1,0 +1,48 @@
+RAILWAY CONTACT WIRE MONITORING - COMPLETE RECOVERY PACKAGE
+
+app.py                         Streamlit entry point
+config.py                     Streamlit/UI configuration
+requirements.txt              Runtime dependencies
+run_app.bat                   Windows Streamlit launcher
+run_pipeline.bat              Windows CLI pipeline launcher
+
+components/
+  upload.py                   Upload + inclusive start/end frame selection
+  dashboard.py                Processing UI + browser-video conversion
+  results.py                  Overview + processed video + frame results + downloads routing
+  sidebar.py                  History UI with per-item three-dot actions
+  alerts.py                   Alert table
+  downloads.py                Output downloads
+  header.py                   Application header
+
+pipeline/
+  run_analysis.py             Adapter used by Streamlit
+  run_pipeline.py             Core A-Z frame pipeline
+  video_processor.py          Video reader/writer
+  carbon_strip_detector.py    Carbon strip detection
+  wire_detector.py            Contact-wire candidate detection
+  contact_point_detector.py   Contact-point estimation
+  mast_detector.py            Mast detection
+  tracking.py                 Temporal tracking
+  stagger_calculator.py       Stagger measurement
+  height_calculator.py        Height estimation
+  measurement.py              Frame-level result model
+  alerts.py                   Pipeline alert engine
+  overlay.py                  Annotation rendering
+  report_generator.py         CSV + summary generation
+  config.py                   Pipeline configuration
+  utils.py                    Pipeline helper functions
+
+database/
+  history.py                  Persistent Streamlit analysis history
+
+utils/
+  file_handler.py             Session/file handling
+  video_utils.py              Metadata + browser-compatible H.264 conversion
+  logging_utils.py            Application logging
+
+assets/
+  style.css                   Streamlit styling
+
+The package intentionally excludes uploaded test videos, generated output
+videos, databases, Python __pycache__ files, and other transient artifacts.

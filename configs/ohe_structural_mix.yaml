@@ -1,0 +1,72 @@
+# ==============================================================================
+# Southern Railway OHE-MRI Inspection System
+# OHE Structural Understanding — Mix Iteration (16-Class, No pantograph_body)
+# ==============================================================================
+
+pipeline:
+  name: "ohe_structural_mix_16ch"
+  version: "2.0_ohe_structural_mix"
+  description: "16-Channel Full Multi-Task (Head A 16-ch + Head B + Head C) trained on Original 15-class + Mix"
+
+dataset:
+  root_dir: "04_datasets/ohe_structural_mix"
+  train_coco: "04_datasets/ohe_structural_mix/annotations/train_coco_mix16.json"
+  val_coco: "04_datasets/ohe_structural_mix/annotations/val_coco_mix16.json"
+  targets_dir: "04_datasets/ohe_structural_mix/targets"
+  class_mapping_path: "04_datasets/ohe_structural_mix/metadata/model_class_mapping_16ch.json"
+  test_coco_untouched: "04_datasets/model_ready/test_coco_model_ready.json"
+  image_width: 640
+  image_height: 480
+  ignore_index: 255
+
+classes:
+  num_classes: 16
+  background_id: 0
+  contact_wire_id: 6
+  carbon_strip_id: 3
+  pantograph_body_removed: true
+
+model:
+  backbone: "efficientnet_b0"
+  pretrained: true
+  offline_only: true
+  fpn_channels: 128
+  init_from_checkpoint: "06_models/ohe_structural/full_multitask/best_checkpoint.pth"
+  heads:
+    head_a_segmentation: true
+    head_b_wire_continuity: true
+    head_c_contact_point: true
+    head_d_graph: false
+
+loss_weights:
+  seg: 1.0
+  centerline: 1.0
+  orientation_undir: 0.5
+  tangent_dir: 0.5
+  endpoint_interior: 1.0
+  endpoint_exit: 0.5
+  affinity: 0.5
+  contact_point: 1.0
+
+training:
+  random_seed: 42
+  cpu_threads: 4
+  batch_size: 4
+  epochs: 15
+  optimizer: "AdamW"
+  backbone_lr: 0.0001
+  heads_lr: 0.0005
+  weight_decay: 0.0001
+  scheduler: "cosine"
+  min_lr: 0.000001
+  grad_clip_norm: 1.0
+  num_workers: 0
+  save_dir: "06_models/ohe_structural/mix_16ch"
+
+outputs:
+  output_dir: "08_outputs/ohe_structural/mix_iteration"
+
+experiment:
+  name: "OHE_Structural_Understanding_Mix_Iteration"
+  run_name: "ohe_structural_mix_16ch_exp_c"
+  tracking_uri: "07_experiments/mlruns"

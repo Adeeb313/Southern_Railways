@@ -383,7 +383,7 @@ stages:
       size: 572
     - path: 08_outputs/ohe_structural/baseline/evaluation_report.json
       hash: md5
-      md5: c8d9512abef7d5b9a2122ca9453812b9
+      md5: 02fbd92eba6ec8cd5c66cbe563b56e4d
       size: 2858
   ohe_structural_evaluate@full:
     cmd: python 05_source_code/ohe_structural/evaluate_structural.py --config 
@@ -404,7 +404,7 @@ stages:
       size: 17867
     - path: 06_models/ohe_structural/full_multitask/best_checkpoint.pth
       hash: md5
-      md5: 022ce04918857c551e24c009299317cb
+      md5: ed79fa44f4266a56b4a2e5e09099bad4
       size: 46108826
     - path: configs/ohe_structural_full.yaml
       hash: md5
@@ -413,9 +413,9 @@ stages:
     outs:
     - path: 08_outputs/ohe_structural/full_multitask/class_metrics.csv
       hash: md5
-      md5: 4c4ac3f42482dbe440c33602e045c1b4
-      size: 574
+      md5: cf9cdb51167025eec31232eb37162cac
+      size: 571
     - path: 08_outputs/ohe_structural/full_multitask/evaluation_report.json
       hash: md5
-      md5: c0bac67fe0511e7da243f4e7b436fd05
-      size: 2860
+      md5: 938add80b516f7b199ea5f6b96753b86
+      size: 2863

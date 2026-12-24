@@ -1,0 +1,10 @@
+{
+  "package": "Railway Contact Wire Monitoring \u2014 Complete A-to-Z",
+  "visualizations": false,
+  "history_actions_inside_each_item": true,
+  "browser_video_conversion": "H.264/yuv420p/+faststart",
+  "frame_range": "inclusive start/end",
+  "reference_images_included": true,
+  "raw_data2_mp4_included": false,
+  "note": "Raw_data2.mp4 was visible in the user's Explorer screenshot but was not available as a mounted file in this assembly."
+}
