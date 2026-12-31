@@ -14,6 +14,8 @@ import os
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, Generator, Optional, Union
+from urllib.parse import unquote, urlparse
+from urllib.request import url2pathname
 
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
 os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"
@@ -26,20 +28,27 @@ logger = logging.getLogger("mobilesam_mlflow")
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
+def resolve_file_tracking_path(tracking_uri: str) -> str:
+    """Converts a local path or file:// URI (POSIX or Windows) into a resolved local filesystem path string."""
+    if tracking_uri.startswith("file:"):
+        parsed = urlparse(tracking_uri)
+        # On POSIX, urlparse('file:///tmp/foo').path == '/tmp/foo'; on Windows, url2pathname('/C:/foo') == 'C:\\foo'
+        raw_path = unquote(parsed.path or "")
+        if os.name == "nt":
+            return url2pathname(raw_path)
+        # Preserve leading slash for POSIX absolute URIs even when tested on Windows
+        if tracking_uri.startswith("file:///") and not raw_path.startswith("/"):
+            return "/" + raw_path
+        return raw_path
+    return tracking_uri
+
+
 def setup_mlflow(tracking_uri: str, experiment_name: str) -> None:
     """Configures MLflow tracking URI and active experiment."""
     if tracking_uri.startswith(("http://", "https://", "databricks://")):
         uri = tracking_uri
     else:
-        # Strip file prefix if present
-        clean_path = tracking_uri
-        if clean_path.startswith("file:///"):
-            clean_path = clean_path[8:]
-        elif clean_path.startswith("file://"):
-            clean_path = clean_path[7:]
-        elif clean_path.startswith("file:"):
-            clean_path = clean_path[5:]
-
+        clean_path = resolve_file_tracking_path(tracking_uri)
         tracking_path = Path(clean_path)
         if not tracking_path.is_absolute():
             tracking_path = (PROJECT_ROOT / tracking_path).resolve()

@@ -25,6 +25,7 @@ from mlflow_utils import (
     log_nested_dict_params,
     log_reproducibility_metadata,
     mlflow_run_context,
+    resolve_file_tracking_path,
 )
 
 
@@ -80,6 +81,14 @@ def test_mlflow_isolated_e2e_traceability(tmp_path: Path):
 
     dl_path = Path(client.download_artifacts(run_id, "reports/report.txt"))
     assert dl_path.read_text(encoding="utf-8") == "repro_ok"
+
+
+def test_resolve_file_tracking_path_posix_and_windows(monkeypatch):
+    # POSIX absolute file:/// URI must keep leading '/' (root cause of CI Linux failure)
+    monkeypatch.setattr("mlflow_utils.os.name", "posix")
+    assert resolve_file_tracking_path("file:///tmp/pytest-of-runner/mlruns") == "/tmp/pytest-of-runner/mlruns"
+    # Relative path remains relative
+    assert resolve_file_tracking_path("07_experiments/mlruns") == "07_experiments/mlruns"
 
 
 def test_configs_and_dvc_files_valid():
